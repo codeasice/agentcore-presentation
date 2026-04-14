@@ -1,0 +1,128 @@
+{
+  "sceneId": "WorkshopScene",
+  "sceneType": "workshop",
+  "duration": 2100,
+  "autoAdvance": false,
+  "background": {
+    "image": "assets/scenes/6-workshop/steampunk-workshop.png",
+    "textureKey": "workshop-bg",
+    "depth": 0
+  },
+  "character": {
+    "x": 960,
+    "y": 505,
+    "scale": 0.8,
+    "depth": 100,
+    "defaultSpritesheet": "robot-standing",
+    "spritesheets": {
+      "robot-walk": {
+        "path": "assets/scenes/6-workshop/robot-walk-sheet.png",
+        "frameWidth": 466,
+        "frameHeight": 548,
+        "totalFrames": 26
+      },
+      "robot-standing": {
+        "path": "assets/scenes/6-workshop/robot-standing-sheet.png",
+        "frameWidth": 386,
+        "frameHeight": 528,
+        "totalFrames": 7
+      },
+      "robot-wave": {
+        "path": "assets/scenes/6-workshop/robot-wave-sheet.png",
+        "frameWidth": 402,
+        "frameHeight": 592,
+        "totalFrames": 59
+      },
+      "robot-powerup": {
+        "path": "assets/scenes/6-workshop/robot_powerup-sheet.png",
+        "frameWidth": 486,
+        "frameHeight": 536,
+        "totalFrames": 42
+      }
+    },
+    "animations": {
+      "idle": {
+        "key": "automaton-idle",
+        "spritesheet": "robot-standing",
+        "startFrame": 0,
+        "endFrame": 6,
+        "frameRate": 6,
+        "repeat": -1,
+        "yoyo": true
+      },
+      "walkRight": {
+        "key": "automaton-walk-right",
+        "spritesheet": "robot-walk",
+        "startFrame": 0,
+        "endFrame": 25,
+        "frameRate": 20,
+        "repeat": -1
+      },
+      "walkLeft": {
+        "key": "automaton-walk-left",
+        "spritesheet": "robot-walk",
+        "startFrame": 0,
+        "endFrame": 25,
+        "frameRate": 20,
+        "repeat": -1
+      },
+      "gesture": {
+        "key": "automaton-gesture",
+        "spritesheet": "robot-wave",
+        "startFrame": 0,
+        "endFrame": 58,
+        "frameRate": 18,
+        "repeat": 0,
+        "scale": 1.0,
+        "offsetY": -105,
+        "offsetX": -40
+      },
+      "powerup": {
+        "key": "automaton-powerup",
+        "spritesheet": "robot-powerup",
+        "startFrame": 0,
+        "endFrame": 41,
+        "frameRate": 16,
+        "repeat": 0,
+        "scale": 1.0
+      }
+    }
+  },
+  "text": {
+    "enabled": false
+  },
+  "conveyorBelt": {
+    "enabled": true,
+    "textureKey": "conveyor-belt-tile",
+    "texturePath": "assets/scenes/6-workshop/conveyor-belt-tile.png",
+    "x": 960,
+    "y": 702,
+    "width": 1920,
+    "height": 65,
+    "depth": 50,
+    "speed": -240,
+    "vignette": {
+      "enabled": true,
+      "width": 180,
+      "color": "0x000000",
+      "alphaInner": 0,
+      "alphaOuter": 0.85
+    },
+    "entrance": {
+      "startOffsetX": -600,
+      "duration": 3000
+    },
+    "exit": {
+      "endOffsetX": 1900
+    }
+  },
+  "controls": {
+    "clickToAdvance": true,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "WorldScene"
+  }
+}

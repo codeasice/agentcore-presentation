@@ -1,0 +1,129 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AgentCore Demo Trigger API",
+    "description": "Animation trigger tools for the AgentCore conference demo. These endpoints control a robot character displayed on the frontend.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/trigger/gesture": {
+      "post": {
+        "operationId": "trigger_gesture",
+        "summary": "Make the robot wave or gesture",
+        "description": "Triggers the robot character to perform a wave/greeting gesture animation on the frontend display.",
+        "responses": {
+          "200": {
+            "description": "Gesture triggered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "triggered" },
+                    "action": { "type": "string", "example": "gesture" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trigger/powerup": {
+      "post": {
+        "operationId": "trigger_powerup",
+        "summary": "Make the robot do a powerup transformation",
+        "description": "Triggers the robot character to perform a dramatic powerup/transformation animation on the frontend display.",
+        "responses": {
+          "200": {
+            "description": "Powerup triggered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "triggered" },
+                    "action": { "type": "string", "example": "powerup" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trigger/idle": {
+      "post": {
+        "operationId": "trigger_idle",
+        "summary": "Reset the robot to idle stance",
+        "description": "Resets the robot character back to its default idle animation on the frontend display.",
+        "responses": {
+          "200": {
+            "description": "Idle triggered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "triggered" },
+                    "action": { "type": "string", "example": "idle" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trigger/move": {
+      "post": {
+        "operationId": "trigger_move",
+        "summary": "Move the robot in a direction",
+        "description": "Moves the robot character left or right on the frontend display. Specify direction ('left' or 'right') or an absolute x coordinate.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "type": "string",
+                    "enum": ["left", "right"],
+                    "description": "Direction to move the robot"
+                  },
+                  "x": {
+                    "type": "integer",
+                    "description": "Absolute x position to move to (alternative to direction)"
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "default": 1500,
+                    "description": "Movement duration in milliseconds"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Move triggered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "triggered" },
+                    "action": { "type": "string", "example": "move" },
+                    "data": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

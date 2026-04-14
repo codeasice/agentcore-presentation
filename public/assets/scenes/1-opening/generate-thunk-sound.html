@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Sign Thunk Sound</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #ffd700;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #3a2a1a;
+            color: #ffd700;
+            border: 2px solid #b8860b;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #4a3a2a;
+        }
+        .info {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(58, 42, 26, 0.5);
+            border-left: 4px solid #b8860b;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔊 Sign Thunk Sound Generator</h1>
+
+    <div class="info">
+        <h2>Purpose</h2>
+        <p>Generate a synthetic wooden thunk sound effect for Story 9-2 (Sequential Sign Animation).</p>
+        <p>This is a temporary solution for testing. Story 9-5 will replace with professional audio.</p>
+    </div>
+
+    <button onclick="generateAndPlayThunk()">🎵 Play Test Sound</button>
+    <button onclick="generateAndDownloadThunk()">💾 Download MP3</button>
+
+    <div class="info">
+        <h2>Instructions</h2>
+        <ol>
+            <li>Click "Play Test Sound" to preview the thunk effect</li>
+            <li>Click "Download MP3" to save the file</li>
+            <li>Place downloaded file in <code>public/assets/intro/sign-thunk.mp3</code></li>
+        </ol>
+    </div>
+
+    <div id="status" style="margin-top: 20px; font-style: italic;"></div>
+
+    <script>
+        // Generate wooden thunk sound using Web Audio API
+        function generateThunkBuffer(audioContext) {
+            const sampleRate = audioContext.sampleRate;
+            const duration = 0.4; // 400ms
+            const length = sampleRate * duration;
+            const buffer = audioContext.createBuffer(1, length, sampleRate);
+            const data = buffer.getChannelData(0);
+
+            // Generate brown noise burst with envelope
+            for (let i = 0; i < length; i++) {
+                const t = i / sampleRate;
+
+                // Exponential decay envelope
+                const envelope = Math.exp(-t * 8);
+
+                // Brown noise (filtered random)
+                const noise = (Math.random() * 2 - 1) * 0.5;
+
+                // Low-frequency emphasis (simulates wood resonance)
+                const freq = 150; // Hz
+                const lowFreqComponent = Math.sin(2 * Math.PI * freq * t) * 0.3;
+
+                data[i] = (noise + lowFreqComponent) * envelope;
+            }
+
+            return buffer;
+        }
+
+        // Play the sound
+        function generateAndPlayThunk() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const buffer = generateThunkBuffer(audioContext);
+
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioContext.destination);
+            source.start();
+
+            document.getElementById('status').textContent = '✅ Playing thunk sound...';
+            setTimeout(() => {
+                document.getElementById('status').textContent = '';
+            }, 1000);
+        }
+
+        // Generate and download as WAV
+        function generateAndDownloadThunk() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const buffer = generateThunkBuffer(audioContext);
+
+            // Convert to WAV file
+            const wav = bufferToWave(buffer, buffer.length);
+            const blob = new Blob([wav], { type: 'audio/wav' });
+
+            // Create download link
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sign-thunk.wav';
+            a.click();
+
+            document.getElementById('status').textContent = '✅ Downloading sign-thunk.wav (convert to MP3 if needed)';
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+                document.getElementById('status').textContent = '';
+            }, 3000);
+        }
+
+        // Convert AudioBuffer to WAV blob
+        function bufferToWave(abuffer, len) {
+            const numOfChan = abuffer.numberOfChannels;
+            const length = len * numOfChan * 2 + 44;
+            const buffer = new ArrayBuffer(length);
+            const view = new DataView(buffer);
+            const channels = [];
+            let i, sample, offset = 0, pos = 0;
+
+            // Write WAV header
+            setUint32(0x46464952); // "RIFF"
+            setUint32(length - 8); // file length - 8
+            setUint32(0x45564157); // "WAVE"
+            setUint32(0x20746d66); // "fmt " chunk
+            setUint32(16); // length = 16
+            setUint16(1); // PCM (uncompressed)
+            setUint16(numOfChan);
+            setUint32(abuffer.sampleRate);
+            setUint32(abuffer.sampleRate * 2 * numOfChan); // avg. bytes/sec
+            setUint16(numOfChan * 2); // block-align
+            setUint16(16); // 16-bit
+            setUint32(0x61746164); // "data" - chunk
+            setUint32(length - pos - 4); // chunk length
+
+            // Write interleaved data
+            for (i = 0; i < abuffer.numberOfChannels; i++)
+                channels.push(abuffer.getChannelData(i));
+
+            while (pos < length) {
+                for (i = 0; i < numOfChan; i++) {
+                    sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                    sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                    view.setInt16(pos, sample, true);
+                    pos += 2;
+                }
+                offset++;
+            }
+
+            return buffer;
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+        }
+    </script>
+</body>
+</html>

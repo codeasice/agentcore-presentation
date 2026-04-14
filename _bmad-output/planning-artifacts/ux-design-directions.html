@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>agentcore-demo - Design Direction Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #1a1a1a;
+            color: #F5F5DC;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #FFD700;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #C9A961;
+            margin-bottom: 48px;
+            font-size: 18px;
+        }
+
+        .direction-section {
+            margin-bottom: 64px;
+            background: #2d2d2d;
+            border: 3px solid #B8860B;
+            border-radius: 8px;
+            padding: 32px;
+            position: relative;
+        }
+
+        .direction-section::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 2px solid #B87333;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .direction-title {
+            font-size: 24px;
+            color: #FFD700;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #B8860B;
+            padding-bottom: 8px;
+        }
+
+        .direction-description {
+            color: #C9A961;
+            margin-bottom: 32px;
+            font-size: 16px;
+        }
+
+        .mockup-container {
+            background: #1a1a1a;
+            border: 2px solid #B87333;
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        /* Hardware Panel Styles */
+        .hardware-panel {
+            background: linear-gradient(135deg, #B8860B 0%, #C9A961 100%);
+            border: 3px solid #B87333;
+            border-radius: 4px;
+            padding: 16px;
+            margin: 16px 0;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .hardware-panel::before {
+            content: '⚙';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            color: #B87333;
+            opacity: 0.3;
+        }
+
+        .hardware-panel-riveted {
+            background: linear-gradient(135deg, #B8860B 0%, #C9A961 100%);
+            border: 4px solid #B87333;
+            border-radius: 0;
+            padding: 16px;
+            margin: 16px 0;
+            position: relative;
+            box-shadow:
+                0 0 0 2px #8B6914,
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .hardware-panel-riveted::before,
+        .hardware-panel-riveted::after {
+            content: '●';
+            position: absolute;
+            color: #8B6914;
+            font-size: 8px;
+        }
+
+        .hardware-panel-riveted::before {
+            top: 4px;
+            left: 4px;
+        }
+
+        .hardware-panel-riveted::after {
+            top: 4px;
+            right: 4px;
+        }
+
+        .copper-panel {
+            background: linear-gradient(135deg, #B87333 0%, #CD7F32 100%);
+            border: 3px solid #8B4513;
+            border-radius: 4px;
+            padding: 16px;
+            margin: 16px 0;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-label {
+            font-size: 14px;
+            color: #000;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .panel-content {
+            color: #000;
+            font-size: 16px;
+        }
+
+        /* Gauge Styles */
+        .gauge-container {
+            display: flex;
+            gap: 24px;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+
+        .gauge {
+            width: 120px;
+            height: 120px;
+            border: 4px solid #B87333;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #B8860B 0%, #C9A961 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .gauge::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #000;
+            border-radius: 50%;
+            top: 8px;
+            left: 8px;
+            box-shadow:
+                96px 0 0 #000,
+                0 96px 0 #000,
+                96px 96px 0 #000;
+        }
+
+        .gauge-needle {
+            width: 2px;
+            height: 40px;
+            background: #000;
+            position: absolute;
+            transform-origin: bottom center;
+            transform: rotate(45deg);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .gauge-label {
+            position: absolute;
+            bottom: -24px;
+            font-size: 12px;
+            color: #F5F5DC;
+            text-align: center;
+            width: 100%;
+        }
+
+        .gauge-circular {
+            width: 100px;
+            height: 100px;
+            border: 6px solid #B87333;
+            border-top-color: #FFD700;
+            border-right-color: #FFD700;
+            border-radius: 50%;
+            position: relative;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Code Display Styles */
+        .code-display {
+            background: #1a1a1a;
+            border: 2px solid #B8860B;
+            border-left: 6px solid #FFD700;
+            padding: 16px;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #228B22;
+            overflow-x: auto;
+        }
+
+        .code-display-copper {
+            background: #2d2d2d;
+            border: 2px solid #B87333;
+            border-left: 6px solid #CD7F32;
+            padding: 16px;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #90EE90;
+        }
+
+        /* Command Display Styles */
+        .command-display {
+            background: linear-gradient(135deg, #B8860B 0%, #C9A961 100%);
+            border: 3px solid #B87333;
+            padding: 16px;
+            margin: 16px 0;
+            color: #000;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .command-display::before {
+            content: '> ';
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        /* Teaching Moment Modal Style */
+        .teaching-moment {
+            background: linear-gradient(135deg, #B8860B 0%, #C9A961 100%);
+            border: 4px solid #FFD700;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 215, 0, 0.3);
+            position: relative;
+        }
+
+        .teaching-moment::before {
+            content: '⚙';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 24px;
+            color: #B87333;
+            opacity: 0.5;
+        }
+
+        .teaching-title {
+            font-size: 20px;
+            color: #000;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .teaching-content {
+            color: #000;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Processing Indicator */
+        .processing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #B87333 0%, #CD7F32 100%);
+            border: 2px solid #FFA500;
+            border-radius: 4px;
+            color: #000;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .processing-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .processing-dots span {
+            width: 6px;
+            height: 6px;
+            background: #FFA500;
+            border-radius: 50%;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        .processing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .processing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Comparison Tools */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #B8860B;
+            padding-bottom: 8px;
+        }
+
+        .nav-tab {
+            padding: 8px 16px;
+            background: #2d2d2d;
+            border: 2px solid #B8860B;
+            border-bottom: none;
+            color: #C9A961;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: #3a3a3a;
+            color: #FFD700;
+        }
+
+        .nav-tab.active {
+            background: #B8860B;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 agentcore-demo Design Direction Showcase</h1>
+        <p class="subtitle">Steampunk Hardware Interface Aesthetic - Design Variations</p>
+
+        <!-- Direction 1: Classic Brass Hardware -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 1: Classic Brass Hardware</h2>
+            <p class="direction-description">
+                Traditional brass panels with riveted edges, classic gauge indicators, and Victorian elegance.
+                Emphasizes authenticity and mechanical craftsmanship.
+            </p>
+            <div class="mockup-container">
+                <div class="hardware-panel-riveted">
+                    <div class="panel-label">Command Display</div>
+                    <div class="command-display">Power up the automaton</div>
+                </div>
+
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-needle"></div>
+                        <div class="gauge-label">Runtime</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-needle" style="transform: rotate(90deg);"></div>
+                        <div class="gauge-label">Identity</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-needle" style="transform: rotate(135deg);"></div>
+                        <div class="gauge-label">Gateway</div>
+                    </div>
+                </div>
+
+                <div class="hardware-panel-riveted">
+                    <div class="panel-label">Code Snippet</div>
+                    <div class="code-display">
+agentcore.invoke({
+  component: 'runtime',
+  action: 'power-up'
+})
+                    </div>
+                </div>
+
+                <div class="processing-indicator">
+                    <span>Processing</span>
+                    <div class="processing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 2: Refined Copper Elegance -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 2: Refined Copper Elegance</h2>
+            <p class="direction-description">
+                Copper-focused panels with smoother edges, elegant typography, and sophisticated styling.
+                More refined while maintaining mechanical character.
+            </p>
+            <div class="mockup-container">
+                <div class="copper-panel">
+                    <div class="panel-label">Command Display</div>
+                    <div class="command-display">Demonstrate Runtime component</div>
+                </div>
+
+                <div class="gauge-container">
+                    <div class="gauge-circular"></div>
+                    <div style="margin-left: 16px;">
+                        <div style="color: #F5F5DC; font-size: 14px; margin-bottom: 8px;">Component Status</div>
+                        <div style="color: #FFD700; font-size: 16px; font-weight: bold;">Runtime: Active</div>
+                        <div style="color: #C9A961; font-size: 14px;">Identity: Connected</div>
+                    </div>
+                </div>
+
+                <div class="copper-panel">
+                    <div class="panel-label">Teaching Moment</div>
+                    <div class="teaching-content">
+                        The Runtime component is the "brain" of AgentCore, powering the automaton's ability to process commands and respond intelligently.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 3: Dynamic Mechanical Interface -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 3: Dynamic Mechanical Interface</h2>
+            <p class="direction-description">
+                Emphasizes movement and dynamism with animated gauges, glowing effects, and active visual feedback.
+                Creates a sense of a living, working machine.
+            </p>
+            <div class="mockup-container">
+                <div class="hardware-panel" style="border-color: #FFD700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);">
+                    <div class="panel-label">Live Command</div>
+                    <div class="command-display" style="border-left: 4px solid #FFA500;">Guardrails: Power to 200%</div>
+                </div>
+
+                <div class="gauge-container">
+                    <div class="gauge-circular"></div>
+                    <div class="gauge" style="border-top-color: #FFA500; border-right-color: #FFA500;">
+                        <div class="gauge-needle" style="transform: rotate(180deg); background: #FFA500;"></div>
+                        <div class="gauge-label" style="color: #FFA500;">Power Level</div>
+                    </div>
+                </div>
+
+                <div class="hardware-panel">
+                    <div class="panel-label">System Response</div>
+                    <div class="panel-content">
+                        ⚠️ Guardrails activated - Power limited to safe levels
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 4: Minimalist Hardware -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 4: Minimalist Hardware</h2>
+            <p class="direction-description">
+                Clean, focused hardware aesthetic with minimal decorative elements.
+                Emphasizes clarity and readability while maintaining steampunk character.
+            </p>
+            <div class="mockup-container">
+                <div class="hardware-panel" style="border-width: 2px; padding: 20px;">
+                    <div class="panel-label" style="font-size: 12px;">Command</div>
+                    <div style="color: #000; font-size: 18px; font-weight: bold; margin-top: 8px;">
+                        Power up the automaton
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 16px; margin: 24px 0;">
+                    <div style="flex: 1; background: #B8860B; border: 2px solid #B87333; padding: 12px; text-align: center;">
+                        <div style="color: #000; font-size: 12px; margin-bottom: 4px;">STATUS</div>
+                        <div style="color: #000; font-size: 16px; font-weight: bold;">ACTIVE</div>
+                    </div>
+                    <div style="flex: 1; background: #B8860B; border: 2px solid #B87333; padding: 12px; text-align: center;">
+                        <div style="color: #000; font-size: 12px; margin-bottom: 4px;">RESPONSE</div>
+                        <div style="color: #000; font-size: 16px; font-weight: bold;">< 2s</div>
+                    </div>
+                </div>
+
+                <div class="code-display" style="border-left-width: 4px;">
+agentcore.invoke('runtime', 'power-up')
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 5: Ornate Victorian Hardware -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 5: Ornate Victorian Hardware</h2>
+            <p class="direction-description">
+                Highly detailed, ornate hardware styling with decorative elements, intricate borders, and rich visual texture.
+                Maximum steampunk aesthetic with Victorian opulence.
+            </p>
+            <div class="mockup-container">
+                <div class="hardware-panel-riveted" style="border-width: 6px; padding: 24px; background: linear-gradient(135deg, #B8860B 0%, #C9A961 50%, #FFD700 100%);">
+                    <div style="border: 2px solid #8B6914; padding: 16px; background: rgba(0, 0, 0, 0.1);">
+                        <div class="panel-label" style="font-size: 16px; letter-spacing: 2px;">COMMAND INTERFACE</div>
+                        <div class="command-display" style="margin-top: 12px; font-size: 18px;">
+                            Activate Runtime Component
+                        </div>
+                    </div>
+                </div>
+
+                <div class="teaching-moment" style="border-width: 6px;">
+                    <div class="teaching-title">Runtime Component Explained</div>
+                    <div class="teaching-content">
+                        The Runtime is the core processing engine of AgentCore, analogous to the automaton's brain.
+                        It receives commands, processes them through AI models, and generates intelligent responses.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 6: Industrial Workshop Style -->
+        <div class="direction-section">
+            <h2 class="direction-title">Direction 6: Industrial Workshop Style</h2>
+            <p class="direction-description">
+                Raw, industrial aesthetic with heavy metal textures, bold typography, and workshop atmosphere.
+                Emphasizes the mechanical, working nature of the system.
+            </p>
+            <div class="mockup-container">
+                <div style="background: #3a3a3a; border: 4px solid #696969; padding: 20px; margin: 16px 0;">
+                    <div style="color: #FFD700; font-size: 14px; font-weight: bold; margin-bottom: 12px; text-transform: uppercase;">
+                        Workshop Control Panel
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                        <div style="background: #B8860B; border: 2px solid #8B6914; padding: 12px; text-align: center;">
+                            <div style="color: #000; font-size: 24px; font-weight: bold;">RUNTIME</div>
+                            <div style="color: #000; font-size: 12px;">ACTIVE</div>
+                        </div>
+                        <div style="background: #B87333; border: 2px solid #8B4513; padding: 12px; text-align: center;">
+                            <div style="color: #000; font-size: 24px; font-weight: bold;">IDENTITY</div>
+                            <div style="color: #000; font-size: 12px;">CONNECTED</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-display-copper" style="border-left-width: 8px;">
+// AgentCore Command
+agentcore.invoke({
+  component: 'runtime',
+  action: 'activate',
+  parameters: { power: 100 }
+})
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="direction-section">
+            <h2 class="direction-title">Design Element Comparison</h2>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showTab('panels')">Panel Styles</div>
+                <div class="nav-tab" onclick="showTab('gauges')">Gauge Styles</div>
+                <div class="nav-tab" onclick="showTab('code')">Code Display</div>
+            </div>
+
+            <div id="panels" class="tab-content active">
+                <div class="comparison-grid">
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Classic Brass</h3>
+                        <div class="hardware-panel-riveted">
+                            <div class="panel-content">Riveted brass panel with mechanical details</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Smooth Copper</h3>
+                        <div class="copper-panel">
+                            <div class="panel-content">Elegant copper panel with refined edges</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Minimal Hardware</h3>
+                        <div class="hardware-panel" style="border-width: 2px;">
+                            <div class="panel-content">Clean, focused hardware styling</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gauges" class="tab-content">
+                <div class="comparison-grid">
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Classic Gauge</h3>
+                        <div class="gauge">
+                            <div class="gauge-needle"></div>
+                            <div class="gauge-label">Status</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Circular Indicator</h3>
+                        <div class="gauge-circular"></div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Text Status</h3>
+                        <div style="background: #B8860B; border: 2px solid #B87333; padding: 16px; text-align: center;">
+                            <div style="color: #000; font-size: 18px; font-weight: bold;">ACTIVE</div>
+                            <div style="color: #000; font-size: 12px;">Runtime Component</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="code" class="tab-content">
+                <div class="comparison-grid">
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Brass Terminal</h3>
+                        <div class="code-display">
+agentcore.invoke('runtime')
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Copper Terminal</h3>
+                        <div class="code-display-copper">
+agentcore.invoke('runtime')
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #FFD700; margin-bottom: 12px;">Minimal Code</h3>
+                        <div class="code-display" style="border-left-width: 4px; background: #2d2d2d;">
+agentcore.invoke('runtime')
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Design Notes -->
+        <div class="direction-section">
+            <h2 class="direction-title">Design Direction Notes</h2>
+            <div style="color: #C9A961; line-height: 1.8;">
+                <p style="margin-bottom: 16px;">
+                    <strong style="color: #FFD700;">All directions share:</strong>
+                </p>
+                <ul style="margin-left: 24px; margin-bottom: 24px;">
+                    <li>Steampunk hardware interface aesthetic</li>
+                    <li>Brass and copper color palette</li>
+                    <li>Mechanical panel styling</li>
+                    <li>Gauge-style status indicators</li>
+                    <li>Victorian-era inspiration</li>
+                    <li>High contrast for readability</li>
+                </ul>
+                <p style="margin-bottom: 16px;">
+                    <strong style="color: #FFD700;">Key differences:</strong>
+                </p>
+                <ul style="margin-left: 24px;">
+                    <li><strong>Classic Brass:</strong> Authentic riveted details, traditional gauges</li>
+                    <li><strong>Refined Copper:</strong> Elegant, smoother, more sophisticated</li>
+                    <li><strong>Dynamic Mechanical:</strong> Animated, glowing, active feedback</li>
+                    <li><strong>Minimalist Hardware:</strong> Clean, focused, maximum clarity</li>
+                    <li><strong>Ornate Victorian:</strong> Highly detailed, decorative, opulent</li>
+                    <li><strong>Industrial Workshop:</strong> Raw, bold, working machine aesthetic</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

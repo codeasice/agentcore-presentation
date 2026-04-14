@@ -1,0 +1,20 @@
+{
+  "language": "en-US",
+  "continuous": false,
+  "interimResults": false,
+  "maxAlternatives": 1,
+  "confidenceThreshold": 0.75,
+  "fallback": {
+    "typedInputEnabled": true,
+    "autoActivateOnError": true
+  },
+  "tts": {
+    "rate": 1.0,
+    "pitch": 1.0,
+    "volume": 1.0,
+    "voice": null
+  },
+  "processingIndicator": {
+    "showAfterMs": 2000
+  }
+}

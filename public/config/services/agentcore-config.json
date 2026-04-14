@@ -1,0 +1,40 @@
+{
+  "region": "us-east-1",
+  "endpoint": "https://bedrock-agentcore.us-east-1.amazonaws.com",
+  "credentials": {
+    "source": "iam-role"
+  },
+  "backendUrl": "http://localhost:8000",
+  "deployedBackendUrl": "",
+  "httpsRequired": false,
+  "wsPath": "/ws",
+  "auth": {
+    "presenterId": "",
+    "refreshBufferMs": 60000
+  },
+  "corsProxy": {
+    "enabled": false,
+    "url": ""
+  },
+  "timeout": {
+    "connection": 5000,
+    "request": 60000
+  },
+  "reconnection": {
+    "enabled": true,
+    "maxAttempts": 5,
+    "initialDelay": 1000,
+    "maxDelay": 30000
+  },
+  "components": {
+    "default": ["runtime", "identity", "gateway", "guardrails"],
+    "phase2": ["memory", "observability", "browser"]
+  },
+  "policies": {
+    "default": {
+      "maxPowerLevel": 100,
+      "safetyLimits": true,
+      "guardrailsEnabled": true
+    }
+  }
+}

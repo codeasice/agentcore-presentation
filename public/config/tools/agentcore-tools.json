@@ -1,0 +1,45 @@
+{
+  "tools": [
+    {
+      "name": "move_character",
+      "description": "Move the automaton character left or right by one step",
+      "parameters": {
+        "direction": {
+          "type": "string",
+          "description": "Direction to move",
+          "required": true,
+          "enum": ["left", "right"]
+        }
+      }
+    },
+    {
+      "name": "perform_gesture",
+      "description": "Character performs a gesture animation (wave, point, bow, etc.)",
+      "parameters": {
+        "gestureType": {
+          "type": "string",
+          "description": "Type of gesture to perform",
+          "required": true,
+          "enum": ["wave", "point", "bow", "nod", "shrug"]
+        }
+      }
+    },
+    {
+      "name": "interact_object",
+      "description": "Interact with a game object in the workshop",
+      "parameters": {
+        "objectId": {
+          "type": "string",
+          "description": "ID of the object to interact with",
+          "required": true
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Type of interaction",
+          "required": true,
+          "enum": ["activate", "highlight", "inspect"]
+        }
+      }
+    }
+  ]
+}

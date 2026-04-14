@@ -1,0 +1,297 @@
+{
+  "sceneId": "OpeningScene",
+  "sceneType": "intro",
+  "duration": 60,
+  "autoAdvance": false,
+  "background": {
+    "image": "assets/scenes/1-opening/city-background-full.jpg",
+    "textureKey": "city-bg",
+    "depth": 0,
+    "color": "#000000",
+    "music": {
+      "file": "assets/scenes/1-opening/intro-theme.mp3",
+      "key": "intro-music",
+      "volume": 0.2,
+      "loop": true
+    },
+    "ambient": {
+      "file": "assets/scenes/1-opening/city-ambient.mp3",
+      "key": "city-ambient",
+      "volume": 1.0,
+      "loop": true
+    },
+    "globalVolume": 1.0,
+    "musicVolume": 0.2,
+    "ambientVolume": 1.0,
+    "effectsVolume": 1.0,
+    "smoke": {
+      "enabled": true,
+      "sources": [
+        {
+          "x": 1675,
+          "y": 1015,
+          "wind": 24,
+          "angleMin": 250,
+          "angleMax": 290,
+          "scale": {
+          "start": 0.7,
+          "end": 1.5
+            },
+          "speed": 20,
+          "gravityY": -12,
+          "frequency": 30,
+          "lifespan": 5000,
+          "alpha": { "start": 0.22, "end": 0.04 },
+          "tint": 16767104,
+          "blendMode": "NORMAL",
+          "depth": 45
+        },
+        {
+          "x": 390,
+          "y": 520,
+          "wind": -45,
+          "angleMin": 250,
+          "angleMax": 290,
+          "scale": {
+          "start": 0.3,
+          "end": 1.0
+            },
+          "speed": 10,
+          "gravityY": -13,
+          "frequency": 30,
+          "lifespan": 5000,
+          "alpha": { "start": 0.20, "end": 0.04 },
+          "tint": 16771248,
+          "blendMode": "NORMAL",
+          "depth": 23
+        }
+
+      ]
+    }
+  },
+  "foregroundLayers": [
+    {
+      "image": "assets/scenes/1-opening/city-background.png",
+      "textureKey": "city-foreground1",
+      "depth": 22,
+      "scale": 1.0,
+      "x": 16,
+      "y": 0,
+      "originX": 0,
+      "originY": 0
+    },
+    {
+      "image": "assets/scenes/1-opening/city-foreground.png",
+      "textureKey": "city-foreground2",
+      "depth": 44,
+      "scale": 1.0,
+      "x": 0,
+      "y": 0,
+      "originX": 0,
+      "originY": 0
+    }
+  ],
+  "balloon": {
+    "image": "assets/scenes/1-opening/balloon.png",
+    "textureKey": "balloon",
+    "x": 400,
+    "y": 200,
+    "scale": 0.2,
+    "depth": 52,
+    "movement": {
+      "type": "drift",
+      "xRange": [200, 1200],
+      "yRange": [180, 220],
+      "xDuration": 24000,
+      "yDuration": 3000,
+      "bounce": false,
+      "bounceIntensity": 0.1
+    },
+    "you": {
+      "image": "assets/scenes/1-opening/you.png",
+      "textureKey": "you-sprite",
+      "offsetY": 103,
+      "offsetX": 12,
+      "scale": 0.2,
+      "depth": 56,
+      "animation": "wave"
+    },
+    "strings": {
+      "image": "assets/scenes/1-opening/strings.png",
+      "textureKey": "strings",
+      "scale": 0.5,
+      "depth": 50,
+      "offsetY": 180,
+      "offsetX": 50,
+      "windEffect": true,
+      "windIntensity":0.8,
+      "windSpeed": 1500
+    },
+    "propellers": {
+      "textureKey": "propeller",
+      "defaultX": -100,
+      "defaultY": 155,
+      "defaultScale": 1.0,
+      "defaultDepth": 53,
+      "animation": {
+        "key": "propeller-rotate",
+        "frameRate": 30,
+        "frameStart": 0,
+        "frameEnd": null,
+        "repeat": -1
+      },
+      "items": [
+        {
+          "id": "left",
+          "image": "assets/scenes/1-opening/propeller.png",
+          "x": -184,
+          "y": -78,
+          "scale": 0.15,
+          "depth": 54,
+          "rotationSpeed": 600,
+          "sound": "assets/scenes/1-opening/propeller.mp3",
+          "volume": 0.1
+        },
+        {
+          "id": "right",
+          "image": "assets/scenes/1-opening/propeller.png",
+          "x": 200,
+          "y": -60,
+          "scale": 0.15,
+          "depth": 50,
+          "rotationSpeed": 600,
+          "sound": "assets/scenes/1-opening/propeller.mp3",
+          "volume": 0.1
+        }
+      ]
+    }
+  },
+  "title": {
+    "text": "AgentCore",
+    "style": {
+      "fontFamily": "Courier New",
+      "fontSize": 72,
+      "color": "#FFD700",
+      "stroke": "#8B4513",
+      "strokeThickness": 4
+    },
+    "type": "puffy",
+    "attachedTo": "balloon",
+    "offsetY": -6000,
+    "depth": 100,
+    "bounceWithBalloon": true,
+    "bounceIntensity": 0.05
+  },
+  "cityElements": {
+    "vehicles": {
+      "spritesheet": "assets/scenes/1-opening/vehicle.png",
+      "textureKey": "vehicles",
+      "frameWidth": 343,
+      "frameHeight": 309,
+      "count": 5,
+      "speed": [20000, 45000],
+      "depth": 30,
+      "scale": 0.1,
+      "path": {
+        "start": { "x": 100, "y": 900 },
+        "end":   { "x": 1520, "y": 900 },
+        "width": 5,
+        "yoyo": true
+      }
+    },
+    "people": {
+      "spritesheet": "assets/scenes/1-opening/person.png",
+      "textureKey": "people",
+      "frameWidth": 256,
+      "frameHeight": 467,
+      "count": 8,
+      "speed": [135000, 175000],
+      "path": {
+        "start": { "x": 100, "y": 901 },
+        "end":   { "x": 1520, "y": 901 },
+        "width": 3,
+        "yoyo": true
+      },
+      "depth": 31,
+      "scale": 0.06
+    },
+    "clouds-front": {
+      "spritesheet": "assets/scenes/1-opening/clouds.png",
+      "textureKey": "clouds",
+      "frameWidth": 427,
+      "frameHeight": 142,
+      "count": 2,
+      "speed": 250000,
+      "yPositions": [50, 150],
+      "depth": 11,
+      "scale": 1.0
+    },
+    "clouds-back": {
+      "spritesheet": "assets/scenes/1-opening/clouds.png",
+      "textureKey": "clouds",
+      "frameWidth": 427,
+      "frameHeight": 142,
+      "count": 4,
+      "speed": [500000, 800000],
+      "yPositions": [0, 300],
+      "depth": 10,
+      "scale": [0.4,  0.5]
+    },
+    "robots": {
+      "spritesheet": "assets/scenes/1-opening/robots.png",
+      "textureKey": "robots",
+      "frameWidth": 275,
+      "frameHeight": 462,
+      "count": 2,
+      "speed": 200000,
+      "yPositions": [900,900],
+      "depth": 32,
+      "scale": 0.07
+    }
+  },
+  "details": {
+    "codestockBillboard": {
+      "image": "assets/scenes/1-opening/codestock-billboard.png",
+      "textureKey": "codestock-billboard",
+      "x": 450,
+      "y": 700,
+      "scale": 0.4,
+      "depth": 60,
+      "animation": "glow",
+      "glowSpeed": 2000
+    },
+    "lampposts": {
+      "image": "assets/scenes/1-opening/lamppost.png",
+      "textureKey": "lamppost",
+      "depth": 60,
+      "scale": 1.0,
+      "items": [
+        { "x": 642, "y": 872 },
+        { "x": 685, "y": 872 },
+        { "x": 1178, "y": 862 },
+        { "x": 1261, "y": 865 }
+      ]
+    }
+  },
+  "sounds": {},
+  "controls": {
+    "clickToAdvance": true,
+    "keyboardShortcuts": ["SPACE", "DOWN"],
+    "autoAdvance": false,
+    "showHint": false,
+    "hintText": "Press Down or Space to begin",
+    "hintDelay": 5000
+  },
+  "transition": {
+    "type": "fade",
+    "duration": 2000,
+    "balloonExit": {
+      "x": 1000,
+      "y": -100,
+      "rotation": 0.3,
+      "duration": 2000
+    },
+    "nextScene": "AboutScene"
+  }
+}
+

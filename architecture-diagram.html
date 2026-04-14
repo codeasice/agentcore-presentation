@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentCore Demo — Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    text-align: center;
+    padding: 32px 0 8px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* ---- canvas ---- */
+  .canvas {
+    position: relative;
+    max-width: 1120px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+  }
+
+  /* ---- swim-lanes ---- */
+  .lane {
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+    margin-bottom: 18px;
+    background: rgba(255,255,255,0.025);
+  }
+  .lane-label {
+    position: absolute;
+    top: -11px;
+    left: 20px;
+    background: #0f1117;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  .lane-label.client   { color: #60a5fa; }
+  .lane-label.backend  { color: #a78bfa; }
+  .lane-label.aws      { color: #f59e0b; }
+
+  /* ---- node grid ---- */
+  .row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* ---- nodes ---- */
+  .node {
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-width: 150px;
+    text-align: center;
+    position: relative;
+    transition: transform .15s, box-shadow .15s;
+    cursor: default;
+  }
+  .node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+  }
+  .node .icon { font-size: 24px; margin-bottom: 6px; }
+  .node .name { font-weight: 600; font-size: 13px; }
+  .node .tech { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+
+  /* colour families */
+  .node.blue   { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); }
+  .node.purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); }
+  .node.amber  { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); }
+  .node.green  { background: rgba(34,197,94,0.12);  border: 1px solid rgba(34,197,94,0.3);  }
+  .node.rose   { background: rgba(244,63,94,0.12);  border: 1px solid rgba(244,63,94,0.3);  }
+  .node.cyan   { background: rgba(6,182,212,0.12);  border: 1px solid rgba(6,182,212,0.3);  }
+  .node.slate  { background: rgba(100,116,139,0.12); border: 1px solid rgba(100,116,139,0.3); }
+
+  .node.blue  .name  { color: #60a5fa; }
+  .node.purple .name { color: #a78bfa; }
+  .node.amber .name  { color: #fbbf24; }
+  .node.green .name  { color: #4ade80; }
+  .node.rose  .name  { color: #fb7185; }
+  .node.cyan  .name  { color: #22d3ee; }
+  .node.slate .name  { color: #94a3b8; }
+
+  /* ---- arrows (SVG overlay) ---- */
+  svg.arrows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  svg.arrows line, svg.arrows path {
+    stroke-width: 1.6;
+    fill: none;
+  }
+  .arrow-blue   { stroke: #3b82f6; }
+  .arrow-purple { stroke: #8b5cf6; }
+  .arrow-amber  { stroke: #f59e0b; }
+  .arrow-green  { stroke: #22c55e; }
+  .arrow-rose   { stroke: #f43f5e; }
+
+  /* ---- flow labels ---- */
+  .flow-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.4px;
+    position: absolute;
+  }
+
+  /* ---- connectors (pure CSS arrows between lanes) ---- */
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .connector .line {
+    flex: 1;
+    height: 0;
+    border-top: 1.5px dashed rgba(255,255,255,0.1);
+  }
+  .connector .label-pill {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 3px 12px;
+    white-space: nowrap;
+    font-size: 10px;
+    color: #94a3b8;
+  }
+  .connector .arrow-down {
+    color: #475569;
+    font-size: 16px;
+  }
+
+  /* ---- detail tooltip ---- */
+  .node .detail {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+    background: #1e293b;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    min-width: 200px;
+    max-width: 280px;
+    text-align: left;
+    z-index: 10;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    white-space: normal;
+  }
+  .node:hover .detail { display: block; }
+
+  /* ---- legend ---- */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* ---- flow section ---- */
+  .flow-section {
+    max-width: 1120px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+  }
+  .flow-section h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #cbd5e1;
+    text-align: center;
+  }
+  .flow-steps {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .flow-step {
+    flex: 0 0 auto;
+    text-align: center;
+    padding: 12px 10px;
+    min-width: 130px;
+  }
+  .flow-step .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .flow-step .step-text {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .flow-step .step-label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .flow-arrow {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding-top: 18px;
+    color: #334155;
+    font-size: 20px;
+  }
+
+  .step-blue .step-num   { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  .step-purple .step-num { background: rgba(139,92,246,0.2); color: #a78bfa; }
+  .step-amber .step-num  { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .step-green .step-num  { background: rgba(34,197,94,0.2);  color: #4ade80; }
+  .step-rose .step-num   { background: rgba(244,63,94,0.2);  color: #fb7185; }
+
+  .step-blue .step-label   { color: #60a5fa; }
+  .step-purple .step-label { color: #a78bfa; }
+  .step-amber .step-label  { color: #fbbf24; }
+  .step-green .step-label  { color: #4ade80; }
+  .step-rose .step-label   { color: #fb7185; }
+</style>
+</head>
+<body>
+
+<h1>AgentCore Demo — Architecture</h1>
+<p class="subtitle">Steampunk game world powered by AWS AgentCore &middot; Multi-user real-time</p>
+
+<div class="legend">
+  <span><span class="dot" style="background:#3b82f6"></span> Client / UI</span>
+  <span><span class="dot" style="background:#8b5cf6"></span> Backend API</span>
+  <span><span class="dot" style="background:#f59e0b"></span> AgentCore Services</span>
+  <span><span class="dot" style="background:#22c55e"></span> Auth &amp; Identity</span>
+  <span><span class="dot" style="background:#f43f5e"></span> Policy &amp; Guardrails</span>
+  <span><span class="dot" style="background:#06b6d4"></span> Infra / CDN</span>
+</div>
+
+<div class="canvas">
+
+  <!-- ===== CLIENT LANE ===== -->
+  <div class="lane">
+    <span class="lane-label client">Browser Client</span>
+    <div class="row">
+
+      <div class="node blue">
+        <div class="icon">🎮</div>
+        <div class="name">Phaser 3 Game</div>
+        <div class="tech">WorldScene &middot; Robot Sprites</div>
+        <div class="detail">
+          <strong>WorldScene</strong> manages a <code>robots</code> Map keyed by userId. Routes game actions (move, gesture, interact) to the correct robot sprite. Supports multi-user with local &amp; remote characters.
+        </div>
+      </div>
+
+      <div class="node blue">
+        <div class="icon">⚛️</div>
+        <div class="name">Preact UI</div>
+        <div class="tech">CommandInput &middot; PolicyToast &middot; Presence</div>
+        <div class="detail">
+          <strong>UIShell</strong> renders overlays per scene. CommandInput for text commands, ModeToggle for manual/agent, PresenceList shows connected users, PolicyToast shows Cedar denials.
+        </div>
+      </div>
+
+      <div class="node blue">
+        <div class="icon">🔌</div>
+        <div class="name">AgentCoreService</div>
+        <div class="tech">HTTP + WebSocket Client</div>
+        <div class="detail">
+          HTTP client for <code>/api/agentcore/command</code>. WebSocket at <code>/ws</code> for real-time game actions &amp; presence. Reconnects with exponential backoff. Sends <code>identify</code> on connect.
+        </div>
+      </div>
+
+      <div class="node blue">
+        <div class="icon">🌉</div>
+        <div class="name">GameControlBridge</div>
+        <div class="tech">Tool Output → Game Action</div>
+        <div class="detail">
+          Listens to <code>agentcore:tool-output</code> events. Routes by tool name: <code>move_character</code>, <code>perform_gesture</code>, <code>interact_object</code>. Emits <code>game:action-requested</code> for scenes.
+        </div>
+      </div>
+
+      <div class="node green">
+        <div class="icon">🔐</div>
+        <div class="name">AuthService</div>
+        <div class="tech">Cognito OAuth2 + PKCE</div>
+        <div class="detail">
+          Handles Cognito login with PKCE flow. Stores tokens in sessionStorage. Schedules automatic refresh. Supports dev-bypass mode for local development.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Connector -->
+  <div class="connector">
+    <div class="line"></div>
+    <div class="label-pill">⬇ HTTP POST /api/agentcore/command &nbsp;&nbsp;⬆⬇ WebSocket /ws</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- ===== BACKEND LANE ===== -->
+  <div class="lane">
+    <span class="lane-label backend">Python Backend</span>
+    <div class="row">
+
+      <div class="node purple">
+        <div class="icon">⚡</div>
+        <div class="name">FastAPI Server</div>
+        <div class="tech">REST + WebSocket + CORS</div>
+        <div class="detail">
+          Main application with REST endpoints for commands &amp; auth. WebSocket hub managing connected clients, broadcasting <code>game:action</code> and <code>presence:update</code> messages to all connected users.
+        </div>
+      </div>
+
+      <div class="node purple">
+        <div class="icon">🤖</div>
+        <div class="name">Agent Runtime Client</div>
+        <div class="tech">boto3 &middot; invoke_agent_runtime()</div>
+        <div class="detail">
+          Invokes deployed agent via <code>bedrock-agentcore</code> boto3 client. Passes <code>runtimeUserId</code> (Cognito sub) for identity. Parses streaming SSE response into <code>{response, toolOutputs}</code>.
+        </div>
+      </div>
+
+      <div class="node rose">
+        <div class="icon">🛡️</div>
+        <div class="name">Policy Service</div>
+        <div class="tech">Cedar-style Evaluation</div>
+        <div class="detail">
+          Local Cedar-like engine. Rules: <em>PowerupRolePolicy</em> (admin only), <em>MovementBoundaryPolicy</em> (x: 50–1870), <em>DestructiveActionPolicy</em> (blocks destroy/delete/hack). Splits outputs into permitted &amp; denied.
+        </div>
+      </div>
+
+      <div class="node green">
+        <div class="icon">✅</div>
+        <div class="name">Auth Service</div>
+        <div class="tech">JWT Validation &middot; JWKS</div>
+        <div class="detail">
+          Validates Cognito JWTs using cached JWKS. Extracts user claims (sub, email). Supports dev-bypass returning mock user for local testing.
+        </div>
+      </div>
+
+      <div class="node purple">
+        <div class="icon">📡</div>
+        <div class="name">Trigger API</div>
+        <div class="tech">OpenAPI Spec for Gateway</div>
+        <div class="detail">
+          Exposes <code>/api/trigger/openapi.json</code> for MCP Gateway consumption. Trigger endpoints receive tool calls from the agent and broadcast game actions via WebSocket.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Connector -->
+  <div class="connector">
+    <div class="line"></div>
+    <div class="label-pill">⬇ boto3 bedrock-agentcore &nbsp;&nbsp;⬆ Streaming SSE responses</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- ===== AWS LANE ===== -->
+  <div class="lane">
+    <span class="lane-label aws">AWS AgentCore Services</span>
+    <div class="row">
+
+      <div class="node amber">
+        <div class="icon">🧠</div>
+        <div class="name">AgentCore Runtime</div>
+        <div class="tech">Strands Agent &middot; @tool decorators</div>
+        <div class="detail">
+          Deployed AI agent using Strands framework. Tools: <code>gesture</code>, <code>move</code>, <code>powerup</code>, <code>idle</code>, <code>code_interpreter</code>, <code>browser</code>. Each tool includes <code>user_id</code> from context vars.
+        </div>
+      </div>
+
+      <div class="node amber">
+        <div class="icon">🚪</div>
+        <div class="name">AgentCore Gateway</div>
+        <div class="tech">MCP Protocol &middot; Trigger Targets</div>
+        <div class="detail">
+          MCP Gateway with registered trigger-api target. Points to backend's OpenAPI spec. API key stored in Secrets Manager. Routes tool calls from agent to trigger endpoints.
+        </div>
+      </div>
+
+      <div class="node green">
+        <div class="icon">🆔</div>
+        <div class="name">AgentCore Identity</div>
+        <div class="tech">Cognito User Pool &middot; Google Fed.</div>
+        <div class="detail">
+          Cognito User Pool with Google federation. Issues JWTs with user sub (runtimeUserId). Enables multi-user: each user controls only their own robot.
+        </div>
+      </div>
+
+      <div class="node rose">
+        <div class="icon">📜</div>
+        <div class="name">Cedar Policy Engine</div>
+        <div class="tech">Authorization Rules</div>
+        <div class="detail">
+          <strong>simple_actions:</strong> Permits gesture/powerup/idle for authenticated users.<br>
+          <strong>move_own_robot:</strong> Permits move only when <code>context.toolInput.user_id == principal.userId</code>.
+        </div>
+      </div>
+
+      <div class="node amber">
+        <div class="icon">🛡️</div>
+        <div class="name">Guardrails</div>
+        <div class="tech">Content Filtering</div>
+        <div class="detail">
+          Filters agent inputs/outputs for safety. Blocks destructive or inappropriate commands before they reach tool execution.
+        </div>
+      </div>
+
+      <div class="node slate">
+        <div class="icon">💾</div>
+        <div class="name">Memory</div>
+        <div class="tech">Agent Context Persistence</div>
+        <div class="detail">
+          Persists agent conversation context and state across sessions. Allows the agent to recall past interactions with users.
+        </div>
+      </div>
+
+      <div class="node slate">
+        <div class="icon">📊</div>
+        <div class="name">Observability</div>
+        <div class="tech">Bedrock Monitoring</div>
+        <div class="detail">
+          Monitoring and logging for agent invocations, tool calls, latency, and errors. Integrates with Bedrock's built-in observability.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== INFRA LANE ===== -->
+  <div class="lane" style="margin-top: 18px;">
+    <span class="lane-label" style="color: #22d3ee;">Infrastructure</span>
+    <div class="row">
+
+      <div class="node cyan">
+        <div class="icon">🌐</div>
+        <div class="name">CloudFront CDN</div>
+        <div class="tech">Frontend + Trigger API</div>
+        <div class="detail">
+          Serves the Vite-built frontend and proxies trigger API requests. Provides low-latency global distribution for the game client.
+        </div>
+      </div>
+
+      <div class="node cyan">
+        <div class="icon">🔑</div>
+        <div class="name">Secrets Manager</div>
+        <div class="tech">API Key Storage</div>
+        <div class="detail">
+          Stores API key used by MCP Gateway to authenticate requests to the trigger API backend.
+        </div>
+      </div>
+
+      <div class="node cyan">
+        <div class="icon">📦</div>
+        <div class="name">Vite Build</div>
+        <div class="tech">Phaser 3 + Preact Bundle</div>
+        <div class="detail">
+          Frontend built with Vite. Bundles Phaser 3 game engine, Preact UI overlay, all services and bridges into optimized static assets.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== REQUEST FLOW ===== -->
+<div class="flow-section">
+  <h2>Request Flow: User Command → Robot Animation</h2>
+  <div class="flow-steps">
+
+    <div class="flow-step step-blue">
+      <div class="step-num">1</div>
+      <div class="step-label">User Input</div>
+      <div class="step-text">User types command<br>in CommandInput</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-blue">
+      <div class="step-num">2</div>
+      <div class="step-label">HTTP POST</div>
+      <div class="step-text">AgentCoreService sends<br>to /api/agentcore/command</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-purple">
+      <div class="step-num">3</div>
+      <div class="step-label">Auth Check</div>
+      <div class="step-text">JWT validated,<br>user.sub extracted</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-amber">
+      <div class="step-num">4</div>
+      <div class="step-label">Agent Invoke</div>
+      <div class="step-text">Runtime invokes agent<br>with runtimeUserId</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-amber">
+      <div class="step-num">5</div>
+      <div class="step-label">Tool Calls</div>
+      <div class="step-text">Agent calls move(),<br>gesture(), etc.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-rose">
+      <div class="step-num">6</div>
+      <div class="step-label">Cedar Policy</div>
+      <div class="step-text">Policy evaluates<br>user_id ownership</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-purple">
+      <div class="step-num">7</div>
+      <div class="step-label">WS Broadcast</div>
+      <div class="step-text">Backend broadcasts<br>{userId, action} to all</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-blue">
+      <div class="step-num">8</div>
+      <div class="step-label">Route & Animate</div>
+      <div class="step-text">WorldScene routes to<br>correct robot sprite</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MULTI-USER FLOW ===== -->
+<div class="flow-section">
+  <h2>Multi-User Isolation via AgentCore Identity + Cedar Policy</h2>
+  <div class="flow-steps">
+
+    <div class="flow-step step-green">
+      <div class="step-num">A</div>
+      <div class="step-label">User A Login</div>
+      <div class="step-text">Cognito issues JWT<br>with sub = user-A</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-amber">
+      <div class="step-num">B</div>
+      <div class="step-label">Agent Call</div>
+      <div class="step-text">invoke_agent with<br>runtimeUserId=A</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-amber">
+      <div class="step-num">C</div>
+      <div class="step-label">Tool: move()</div>
+      <div class="step-text">Tool includes<br>user_id=A in context</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-rose">
+      <div class="step-num">D</div>
+      <div class="step-label">Cedar ✅</div>
+      <div class="step-text">user_id == principal<br>→ PERMIT</div>
+    </div>
+    <div class="flow-arrow" style="color:#f43f5e; font-weight:700;">⚡</div>
+
+    <div class="flow-step step-rose">
+      <div class="step-num">E</div>
+      <div class="step-label">User B tries A's robot</div>
+      <div class="step-text">user_id=A ≠ principal=B<br>→ DENY</div>
+    </div>
+    <div class="flow-arrow">→</div>
+
+    <div class="flow-step step-blue">
+      <div class="step-num">F</div>
+      <div class="step-label">PolicyToast</div>
+      <div class="step-text">User B sees denial<br>notification in UI</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

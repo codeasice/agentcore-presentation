@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "WebSearch",
+      "Bash(claude mcp:*)",
+      "Bash(node:*)",
+      "Bash(npx:*)",
+      "Bash(cat:*)",
+      "Bash(npm view:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(python:*)",
+      "Bash(python3:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(uv tool:*)",
+      "Skill(keybindings-help)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(aws ecs:*)",
+      "Bash(aws iam:*)",
+      "Bash(aws logs:*)",
+      "Bash(aws ce:*)",
+      "Bash(curl:*)",
+      "Bash(docker info:*)",
+      "Bash(docker login:*)",
+      "Bash(docker tag:*)",
+      "Bash(docker push:*)",
+      "Bash(wsl bash:*)",
+      "Bash(wsl.exe bash:*)",
+      "Bash(source .venv/Scripts/activate)",
+      "Bash(source .venv/bin/activate)",
+      "Bash(venv/Scripts/pip install:*)"
+    ]
+  }
+}

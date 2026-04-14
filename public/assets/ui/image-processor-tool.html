@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processor Tool - Generate Missing Images</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #F5F5DC;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #FFD700;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #CD7F32;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .section {
+            background: rgba(26, 26, 26, 0.8);
+            border: 2px solid #B87333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #B87333;
+            padding-bottom: 10px;
+        }
+
+        .processor-item {
+            background: rgba(184, 134, 11, 0.1);
+            border-left: 4px solid #B8860B;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .processor-item h3 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .processor-item p {
+            color: #CD7F32;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .file-input-wrapper {
+            margin: 10px 0;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #B87333;
+            border-radius: 4px;
+            color: #F5F5DC;
+            cursor: pointer;
+        }
+
+        .file-input::file-selector-button {
+            background: #B8860B;
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .file-input::file-selector-button:hover {
+            background: #FFD700;
+        }
+
+        .process-btn {
+            background: #B8860B;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+
+        .process-btn:hover {
+            background: #FFD700;
+        }
+
+        .process-btn:disabled {
+            background: #696969;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .preview-area {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #B87333;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .preview-card h4 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 200px;
+            background: rgba(26, 26, 26, 0.8);
+            border: 2px dashed #B87333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .preview-placeholder {
+            color: #CD7F32;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: rgba(34, 139, 34, 0.3);
+            color: #90EE90;
+            border: 1px solid #228B22;
+        }
+
+        .status.error {
+            background: rgba(139, 0, 0, 0.3);
+            color: #FF6B6B;
+            border: 1px solid #8B0000;
+        }
+
+        .status.info {
+            background: rgba(205, 127, 50, 0.3);
+            color: #FFD700;
+            border: 1px solid #CD7F32;
+        }
+
+        .download-link {
+            display: inline-block;
+            background: #228B22;
+            color: #FFF;
+            padding: 8px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        .download-link:hover {
+            background: #32CD32;
+        }
+
+        .instructions {
+            background: rgba(255, 165, 0, 0.1);
+            border-left: 4px solid #FFA500;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .instructions h4 {
+            color: #FFA500;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Image Processor Tool</h1>
+        <p class="subtitle">Generate missing images from existing ones</p>
+
+        <div class="instructions">
+            <h4>How to Use</h4>
+            <ol>
+                <li>Upload the source image (e.g., hardware-panel-standard.png)</li>
+                <li>Click the process button for the image you want to generate</li>
+                <li>Preview the result</li>
+                <li>Download the processed image</li>
+                <li>Save it to <code>public/assets/ui/</code> with the correct filename</li>
+            </ol>
+        </div>
+
+        <!-- Hardware Panel Variants -->
+        <div class="section">
+            <h2>Hardware Panel Variants</h2>
+
+            <div class="processor-item">
+                <h3>1. Generate Large Panel</h3>
+                <p>Creates hardware-panel-large.png from hardware-panel-standard.png (same image, different filename)</p>
+                <div class="file-input-wrapper">
+                    <input type="file" id="panel-standard-input" class="file-input" accept="image/png"
+                           onchange="loadImage(this, 'panel-standard')">
+                </div>
+                <button class="process-btn" onclick="copyAsLargePanel()" id="btn-large-panel" disabled>
+                    Generate Large Panel
+                </button>
+                <div id="status-large-panel"></div>
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h4>Source (Standard)</h4>
+                        <div class="preview-image" id="preview-panel-standard">
+                            <div class="preview-placeholder">Upload hardware-panel-standard.png</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <h4>Generated (Large)</h4>
+                        <div class="preview-image" id="preview-panel-large">
+                            <div class="preview-placeholder">Will appear here</div>
+                        </div>
+                        <div id="download-large-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="processor-item">
+                <h3>2. Generate Small Panel</h3>
+                <p>Creates hardware-panel-small.png from hardware-panel-standard.png (same image, different filename)</p>
+                <button class="process-btn" onclick="copyAsSmallPanel()" id="btn-small-panel" disabled>
+                    Generate Small Panel
+                </button>
+                <div id="status-small-panel"></div>
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h4>Generated (Small)</h4>
+                        <div class="preview-image" id="preview-panel-small">
+                            <div class="preview-placeholder">Will appear here</div>
+                        </div>
+                        <div id="download-small-panel"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @2x Retina Versions -->
+        <div class="section">
+            <h2>@2x Retina Versions</h2>
+            <p style="color: #CD7F32; margin-bottom: 15px;">
+                Scale images to 2x dimensions for retina/high-DPI displays. Upload any base image to generate its @2x version.
+            </p>
+
+            <div class="processor-item">
+                <h3>Generate @2x Version</h3>
+                <p>Scales image to 2x dimensions (e.g., 600x400px → 1200x800px)</p>
+                <div class="file-input-wrapper">
+                    <input type="file" id="retina-input" class="file-input" accept="image/png"
+                           onchange="loadImage(this, 'retina')">
+                </div>
+                <button class="process-btn" onclick="generateRetina()" id="btn-retina" disabled>
+                    Generate @2x Version
+                </button>
+                <div id="status-retina"></div>
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h4>Source (Base)</h4>
+                        <div class="preview-image" id="preview-retina-source">
+                            <div class="preview-placeholder">Upload base image</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <h4>Generated (@2x)</h4>
+                        <div class="preview-image" id="preview-retina-2x">
+                            <div class="preview-placeholder">Will appear here</div>
+                        </div>
+                        <div id="download-retina"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Processing -->
+        <div class="section">
+            <h2>Batch Processing</h2>
+            <p style="color: #CD7F32; margin-bottom: 15px;">
+                Process multiple images at once. Upload all base images to generate all missing variants.
+            </p>
+
+            <div class="processor-item">
+                <h3>Batch Generate All Missing Images</h3>
+                <p>Upload all your base images, then generate all missing variants at once.</p>
+
+                <div class="file-input-wrapper">
+                    <input type="file" id="batch-input" class="file-input" accept="image/png" multiple
+                           onchange="loadBatchImages(this)">
+                </div>
+
+                <button class="process-btn" onclick="batchProcess()" id="btn-batch" disabled>
+                    Generate All Missing Images
+                </button>
+
+                <div id="status-batch"></div>
+                <div id="batch-results" class="preview-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loadedImages = {
+            'panel-standard': null,
+            'retina': null
+        };
+
+        let batchImages = {};
+
+        function loadImage(input, type) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    loadedImages[type] = img;
+                    updatePreview(type, img);
+                    enableButtons(type);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadBatchImages(input) {
+            const files = Array.from(input.files);
+            batchImages = {};
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        batchImages[file.name] = img;
+                        if (Object.keys(batchImages).length === files.length) {
+                            document.getElementById('btn-batch').disabled = false;
+                            showStatus('status-batch', 'All images loaded. Ready to process.', 'info');
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updatePreview(type, img) {
+            const previewId = type === 'panel-standard' ? 'preview-panel-standard' : 'preview-retina-source';
+            const preview = document.getElementById(previewId);
+            preview.innerHTML = `<img src="${img.src}" alt="Preview">`;
+        }
+
+        function enableButtons(type) {
+            if (type === 'panel-standard') {
+                document.getElementById('btn-large-panel').disabled = false;
+                document.getElementById('btn-small-panel').disabled = false;
+            } else if (type === 'retina') {
+                document.getElementById('btn-retina').disabled = false;
+            }
+        }
+
+        function copyAsLargePanel() {
+            if (!loadedImages['panel-standard']) {
+                showStatus('status-large-panel', 'Please upload standard panel first.', 'error');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = loadedImages['panel-standard'].width;
+            canvas.height = loadedImages['panel-standard'].height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(loadedImages['panel-standard'], 0, 0);
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const preview = document.getElementById('preview-panel-large');
+                preview.innerHTML = `<img src="${url}" alt="Large Panel">`;
+
+                const downloadDiv = document.getElementById('download-large-panel');
+                downloadDiv.innerHTML = `
+                    <a href="${url}" download="hardware-panel-large.png" class="download-link">
+                        Download hardware-panel-large.png
+                    </a>
+                `;
+
+                showStatus('status-large-panel', 'Large panel generated! Download and save to public/assets/ui/', 'success');
+            }, 'image/png');
+        }
+
+        function copyAsSmallPanel() {
+            if (!loadedImages['panel-standard']) {
+                showStatus('status-small-panel', 'Please upload standard panel first.', 'error');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = loadedImages['panel-standard'].width;
+            canvas.height = loadedImages['panel-standard'].height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(loadedImages['panel-standard'], 0, 0);
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const preview = document.getElementById('preview-panel-small');
+                preview.innerHTML = `<img src="${url}" alt="Small Panel">`;
+
+                const downloadDiv = document.getElementById('download-small-panel');
+                downloadDiv.innerHTML = `
+                    <a href="${url}" download="hardware-panel-small.png" class="download-link">
+                        Download hardware-panel-small.png
+                    </a>
+                `;
+
+                showStatus('status-small-panel', 'Small panel generated! Download and save to public/assets/ui/', 'success');
+            }, 'image/png');
+        }
+
+        function generateRetina() {
+            if (!loadedImages['retina']) {
+                showStatus('status-retina', 'Please upload base image first.', 'error');
+                return;
+            }
+
+            const img = loadedImages['retina'];
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * 2;
+            canvas.height = img.height * 2;
+            const ctx = canvas.getContext('2d');
+
+            // Use high-quality scaling
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const preview = document.getElementById('preview-retina-2x');
+                preview.innerHTML = `<img src="${url}" alt="@2x Version">`;
+
+                // Get original filename and create @2x version
+                const input = document.getElementById('retina-input');
+                const originalName = input.files[0]?.name || 'image';
+                const baseName = originalName.replace('.png', '');
+                const retinaName = `${baseName}@2x.png`;
+
+                const downloadDiv = document.getElementById('download-retina');
+                downloadDiv.innerHTML = `
+                    <a href="${url}" download="${retinaName}" class="download-link">
+                        Download ${retinaName}
+                    </a>
+                `;
+
+                showStatus('status-retina', `@2x version generated! (${canvas.width}x${canvas.height}px)`, 'success');
+            }, 'image/png');
+        }
+
+        function batchProcess() {
+            if (Object.keys(batchImages).length === 0) {
+                showStatus('status-batch', 'Please upload images first.', 'error');
+                return;
+            }
+
+            const results = document.getElementById('batch-results');
+            results.innerHTML = '';
+            let processed = 0;
+            const total = Object.keys(batchImages).length * 3; // Each image: large, small, @2x
+
+            Object.keys(batchImages).forEach(filename => {
+                const img = batchImages[filename];
+                const baseName = filename.replace('.png', '').replace('@2x', '');
+
+                // Generate large panel (if it's a standard panel)
+                if (filename.includes('hardware-panel-standard')) {
+                    generateBatchVariant(img, `${baseName.replace('standard', 'large')}.png`, results, () => {
+                        processed++;
+                        updateBatchProgress(processed, total);
+                    });
+                }
+
+                // Generate small panel (if it's a standard panel)
+                if (filename.includes('hardware-panel-standard')) {
+                    generateBatchVariant(img, `${baseName.replace('standard', 'small')}.png`, results, () => {
+                        processed++;
+                        updateBatchProgress(processed, total);
+                    });
+                }
+
+                // Generate @2x version (for all images that don't already have @2x)
+                if (!filename.includes('@2x')) {
+                    generateBatchRetina(img, `${baseName}@2x.png`, results, () => {
+                        processed++;
+                        updateBatchProgress(processed, total);
+                    });
+                }
+            });
+        }
+
+        function generateBatchVariant(img, filename, container, callback) {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const card = document.createElement('div');
+                card.className = 'preview-card';
+                card.innerHTML = `
+                    <h4>${filename}</h4>
+                    <div class="preview-image">
+                        <img src="${url}" alt="${filename}">
+                    </div>
+                    <a href="${url}" download="${filename}" class="download-link">
+                        Download ${filename}
+                    </a>
+                `;
+                container.appendChild(card);
+                if (callback) callback();
+            }, 'image/png');
+        }
+
+        function generateBatchRetina(img, filename, container, callback) {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * 2;
+            canvas.height = img.height * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const card = document.createElement('div');
+                card.className = 'preview-card';
+                card.innerHTML = `
+                    <h4>${filename}</h4>
+                    <div class="preview-image">
+                        <img src="${url}" alt="${filename}">
+                    </div>
+                    <a href="${url}" download="${filename}" class="download-link">
+                        Download ${filename}
+                    </a>
+                `;
+                container.appendChild(card);
+                if (callback) callback();
+            }, 'image/png');
+        }
+
+        function updateBatchProgress(processed, total) {
+            if (processed === total) {
+                showStatus('status-batch', `All images processed! (${processed}/${total})`, 'success');
+            } else {
+                showStatus('status-batch', `Processing... (${processed}/${total})`, 'info');
+            }
+        }
+
+        function showStatus(elementId, message, type) {
+            const status = document.getElementById(elementId);
+            status.className = `status ${type}`;
+            status.textContent = message;
+        }
+    </script>
+</body>
+</html>

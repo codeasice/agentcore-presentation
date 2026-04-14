@@ -1,0 +1,47 @@
+{
+  "sceneId": "UtopiaScene",
+  "sceneType": "utopia",
+  "duration": 180,
+  "autoAdvance": false,
+  "background": {
+    "image": "assets/scenes/unused/steampunk-friendly_robot.png",
+    "textureKey": "utopia-bg",
+    "depth": 0
+    },
+  "text": [
+    {
+      "content": "Utopia",
+      "fontSize": "48px",
+      "fontFamily": "Arial",
+      "color": "#FFD700",
+      "style": {
+        "stroke": "#000000",
+        "strokeThickness": 6
+      }
+    },
+    {
+      "content": "Utopia (2–3 min)\n\n- A world where agents are trusted helpers\n- They act with permission, not impulse\n- They can explain what they’re doing (and why)\n- Humans stay in control\n\nSetup question: what has to be true for this to be real?",
+      "fontSize": "24px",
+      "fontFamily": "Arial",
+      "color": "#CCCCCC",
+      "align": "left",
+      "style": {
+        "backgroundColor": "rgba(0,0,0,0.65)",
+        "padding": { "x": 18, "y": 14 },
+        "stroke": "#000000",
+        "strokeThickness": 4,
+        "wordWrap": { "width": 900, "useAdvancedWrap": true },
+        "lineSpacing": 6
+      }
+    }
+  ],
+  "controls": {
+    "clickToAdvance": true,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "ProblemScene"
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "sceneId": "AgentCoreOverviewScene",
+  "sceneType": "educational",
+  "duration": 1800,
+  "autoAdvance": false,
+  "background": {
+    "color": "#1a1a1a",
+    "depth": 0
+  },
+  "assets": {
+    "background": {
+      "path": "assets/scenes/3-agent-primer/workshop-background.png",
+      "x": 0,
+      "y": 0,
+      "scale": 1.0
+    },
+    "screen": {
+      "path": "assets/scenes/3-agent-primer/projection-screen.png",
+      "x": 1280,
+      "y": 600,
+      "scale": 1.25
+    },
+    "projectionBeam": {
+      "enabled": false,
+      "color": "0xFFD700",
+      "alpha": 0.4,
+      "dustParticles": false
+    },
+    "automatonIntact": {
+      "path": "assets/scenes/3-agent-primer/automaton-intact.png",
+      "x": 1280,
+      "y": 530,
+      "scale": 0.80465
+    },
+    "automatonCrossSection": {
+      "path": "assets/scenes/3-agent-primer/automaton-cross-section.png",
+      "x": 1280,
+      "y": 530,
+      "scale": 0.80465
+    },
+    "blueprintOverlay": {
+      "path": "assets/scenes/3-agent-primer/blueprint-overlay.png",
+      "x": 950,
+      "y": 530,
+      "scale": 0.82,
+      "alpha": 0.4
+    },
+    "sawBladeImage": {
+      "path": "assets/scenes/3-agent-primer/saw-blade.png",
+      "x": 950,
+      "startY": -100,
+      "endY": 1050,
+      "scale": 0.8
+    }
+  },
+  "titleBlock": {
+    "x": 380,
+    "y": 680
+  },
+  "technicalNotations": {
+    "enabled": true,
+    "heightLineOffset": 40,
+    "widthLineOffset": 0,
+    "heightLabel": "2.4m",
+    "widthLabel": "1.2m",
+    "frontViewLabel": "FRONT VIEW",
+    "frontViewOffsetX": 100,
+    "frontViewOffsetY": -10
+  },
+  "text": [
+    {
+      "content": "Agent Primer",
+      "fontSize": "48px",
+      "fontFamily": "Arial",
+      "color": "#FFD700",
+      "y": 50
+    },
+    {
+      "content": "↓ Down / Space to advance • ↑ Up for previous • → Right / ← Left to change scenes",
+      "fontSize": "20px",
+      "fontFamily": "Arial",
+      "color": "#CCCCCC",
+      "y": 550
+    }
+  ],
+  "glowColor": "0xFFBF00",
+  "glowAlpha": 0.7,
+  "textBlurbFont": "Georgia, serif",
+  "pointerColor": "0xFFD700",
+  "pulseScalePercent": 1,
+  "animations": {
+    "screenDescent": {
+      "duration": 3500,
+      "ease": "Sine.easeInOut",
+      "startY": -800
+    },
+    "projectorActivation": {
+      "duration": 1000,
+      "beamAlpha": 0.4
+    },
+    "automatonAppearance": {
+      "duration": 1500,
+      "pauseBefore": 2000
+    },
+    "sawBladeCut": {
+      "duration": 6000,
+      "ease": "Linear"
+    },
+    "frontHalfFalling": {
+      "duration": 1000,
+      "ease": "Quad.easeIn"
+    },
+    "automatonReveal": {
+      "duration": 500
+    },
+    "componentHighlight": {
+      "duration": 500,
+      "glowAlpha": 0.7
+    }
+  },
+  "audio": {
+    "screenDescent": {
+      "path": "audio/agent-primer/screen-descent.mp3",
+      "volume": 0.4
+    },
+    "projectorStart": {
+      "path": "audio/agent-primer/projector-start.mp3",
+      "volume": 0.3
+    },
+    "sawBladeCut": {
+      "path": "audio/agent-primer/saw-blade-cut.mp3",
+      "volume": 0.5
+    },
+    "automatonReveal": {
+      "path": "audio/agent-primer/automaton-reveal.mp3",
+      "volume": 0.4
+    },
+    "componentClick": {
+      "path": "audio/agent-primer/component-click.mp3",
+      "volume": 0.2,
+      "enabled": true
+    },
+    "workshopAmbience": {
+      "path": "audio/agent-primer/workshop-ambience.mp3",
+      "volume": 0.15,
+      "enabled": false,
+      "loop": true
+    }
+  },
+  "components": [
+    {
+      "id": 0,
+      "name": "Runtime",
+      "anatomicalAnalogy": "Body/Chassis - Entire Form",
+      "keyFunction": "Orchestrates all agent operations and manages execution lifecycle",
+      "group": "Foundation",
+      "spritePath": "assets/scenes/3-agent-primer/runtime-body.png",
+      "anatomicalX": 960,
+      "anatomicalY": 530,
+      "anatomicalScale": 0.80465,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1050,
+      "blurbY": 375,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": -100
+    },
+    {
+      "id": 1,
+      "name": "Memory",
+      "anatomicalAnalogy": "Brain/Hippocampus",
+      "keyFunction": "Stores conversation history and retrieves relevant context",
+      "group": "Foundation",
+      "spritePath": "assets/scenes/3-agent-primer/memory-brain.png",
+      "anatomicalX": 960,
+      "anatomicalY": 280,
+      "anatomicalScale": 0.80465,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1800,
+      "blurbY": 330
+    },
+    {
+      "id": 2,
+      "name": "Gateway",
+      "anatomicalAnalogy": "Neural Pathways - Wiring",
+      "keyFunction": "Routes requests and responses between components",
+      "group": "Input",
+      "spritePath": "assets/scenes/3-agent-primer/gateway-pathways.png",
+      "anatomicalX": 960,
+      "anatomicalY": 530,
+      "anatomicalScale": 0.80465,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1050,
+      "blurbY": 420,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": -50
+    },
+    {
+      "id": 3,
+      "name": "Identity",
+      "anatomicalAnalogy": "Antenna - Authentication",
+      "keyFunction": "Manages authentication and secure identity verification",
+      "group": "Processing",
+      "spritePath": "assets/scenes/3-agent-primer/identity-antenna.png",
+      "anatomicalX": 960,
+      "anatomicalY": 215,
+      "anatomicalScale": 0.075,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1800,
+      "blurbY": 330,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": 0
+    },
+    {
+      "id": 4,
+      "name": "Observability",
+      "anatomicalAnalogy": "Diagnostic Panel - Health Monitor",
+      "keyFunction": "Tracks agent performance and system health metrics",
+      "group": "Monitoring",
+      "spritePath": "assets/scenes/3-agent-primer/observability-panel.png",
+      "anatomicalX": 960,
+      "anatomicalY": 380,
+      "anatomicalScale": 0.1,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1050,
+      "blurbY": 480
+    },
+    {
+      "id": 5,
+      "name": "Policy",
+      "anatomicalAnalogy": "Mechanical Governor - Control",
+      "keyFunction": "Enforces rules and constraints on agent behavior",
+      "group": "Monitoring",
+      "spritePath": "assets/scenes/3-agent-primer/policy-governor.png",
+      "anatomicalX": 1204,
+      "anatomicalY": 330,
+      "calloutX": 1204,
+      "calloutY": 250,
+      "neckX": 960,
+      "neckY": 220,
+      "anatomicalScale": 0.05,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1425,
+      "blurbY": 480,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": 0
+    },
+    {
+      "id": 6,
+      "name": "Browser",
+      "anatomicalAnalogy": "Spyglass - External Vision",
+      "keyFunction": "Enables agent to browse web content and gather information",
+      "group": "Input",
+      "spritePath": "assets/scenes/3-agent-primer/browser-telescope.png",
+      "anatomicalX": 1154,
+      "anatomicalY": 280,
+      "anatomicalScale": 0.1,
+      "anatomicalAlpha": 0.3,
+      "attachmentX": 984,
+      "attachmentY": 190,
+      "sidePanelLabel": "ATTACHABLE TOOL - External Navigation",
+      "labelOffsetY": -50,
+      "blurbX": 1325,
+      "blurbY": 400,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": 25
+    },
+    {
+      "id": 7,
+      "name": "Code Interpreter",
+      "anatomicalAnalogy": "Analytical Backpack - Computation",
+      "keyFunction": "Executes code and performs complex calculations",
+      "group": "Processing",
+      "spritePath": "assets/scenes/3-agent-primer/code-interpreter-backpack.png",
+      "anatomicalX": 604,
+      "anatomicalY": 340,
+      "anatomicalScale": 0.2,
+      "anatomicalAlpha": 0.3,
+      "attachmentX": 854,
+      "attachmentY": 300,
+      "sidePanelLabel": "OPTIONAL ATTACHMENT - Computational Processing",
+      "labelOffsetY": 90,
+      "blurbX": 1525,
+      "blurbY": 350,
+      "arrowOffsetX": 175,
+      "arrowOffsetY": 0
+    },
+    {
+      "id": 8,
+      "name": "Evaluations",
+      "anatomicalAnalogy": "Testing Device - Quality Assurance",
+      "keyFunction": "Tests and validates agent responses for quality",
+      "group": "Monitoring",
+      "spritePath": "assets/scenes/3-agent-primer/evaluations-cart.png",
+      "anatomicalX": 1304,
+      "anatomicalY": 580,
+      "anatomicalScale": 0.3,
+      "anatomicalAlpha": 0.3,
+      "probeTargets": [
+        { "x": 1054, "y": 350 },
+        { "x": 1054, "y": 450 }
+      ],
+      "probeOffsets": [
+        { "x": -50, "y": -80 },
+        { "x": -50, "y": 20 }
+      ],
+      "blurbX": 1350,
+      "blurbY": 500,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": -20
+    }
+  ],
+  "navigation": {
+    "bottom": true,
+    "keyboard": true
+  },
+  "controls": {
+    "clickToAdvance": false,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "WorkshopScene"
+  }
+}

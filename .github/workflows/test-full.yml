@@ -1,0 +1,79 @@
+name: E2E Tests (Full Suite)
+
+on:
+  workflow_dispatch:
+  # Disabled automatic triggers - re-enable when tests are stable
+  # schedule:
+  #   - cron: '0 6 * * 1-5'
+
+env:
+  NODE_VERSION_FILE: '.nvmrc'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Playwright E2E (Full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ env.NODE_VERSION_FILE }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run full E2E suite
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+
+      - name: Upload test results
+        if: '!cancelled()'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-full
+          path: test-results/
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Upload Playwright report
+        if: '!cancelled()'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-full
+          path: playwright-report/
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Test results summary
+        if: '!cancelled()'
+        uses: dorny/test-reporter@v1
+        with:
+          name: Full E2E Results
+          path: test-results/junit.xml
+          reporter: java-junit
+          fail-on-error: false

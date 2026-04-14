@@ -1,0 +1,319 @@
+{
+  "sceneId": "VisionScene",
+  "key": "VisionScene",
+  "name": "The Vision",
+  "description": "Utopian and dystopian visions of agent futures presented through a vintage steampunk viewfinder device",
+
+  "background": {
+    "type": "image",
+    "image": "vision-background",
+    "path": "assets/scenes/4-vision/background.png",
+    "music": null,
+    "ambient": null
+  },
+
+  "text": {
+    "enabled": false
+  },
+
+  "controls": {
+    "showSkipButton": false,
+    "allowManualAdvance": true
+  },
+
+  "navigation": {
+    "nextScene": "AgentCoreOverviewScene",
+    "allowSkip": true,
+    "skipToScene": "AgentCoreOverviewScene"
+  },
+
+  "autoProgress": {
+    "enabled": false
+  },
+
+  "device": {
+    "position": {
+      "x": "center",
+      "y": "center",
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "titleDisplay": {
+      "individualCharacters": true,
+      "fontFamily": "Impact, Haettenschweiler, 'Franklin Gothic Bold', 'Arial Black', sans-serif",
+      "fontSize": "64px",
+      "color": "#F5E6D3",
+      "fontStyle": "bold",
+      "stroke": "#000000",
+      "strokeThickness": 3,
+      "depth": 100,
+      "characterPositions": [
+        {"offsetX": -320, "offsetY": 294},
+        {"offsetX": -270, "offsetY": 294},
+        {"offsetX": -220, "offsetY": 294},
+        {"offsetX": -170, "offsetY": 294},
+        {"offsetX": -120, "offsetY": 294},
+        {"offsetX": -70, "offsetY": 294},
+        {"offsetX": -20, "offsetY": 294},
+        {"offsetX": 28, "offsetY": 294},
+        {"offsetX": 78, "offsetY": 294},
+        {"offsetX": 126, "offsetY": 294},
+        {"offsetX": 176, "offsetY": 294},
+        {"offsetX": 224, "offsetY": 294}
+      ]
+    },
+    "gears": [
+      {
+        "image": "gear-small",
+        "path": "assets/scenes/4-vision/gear-small.png",
+        "offsetX": 300,
+        "offsetY": -200,
+        "scale": 0.5,
+        "depth": -5 ,
+        "rotationSpeed": 30
+      },
+      {
+        "image": "gear-medium",
+        "path": "assets/scenes/4-vision/gear-medium.png",
+        "offsetX": 210,
+        "offsetY": -215,
+        "scale": 0.4,
+        "depth": -5,
+        "rotationSpeed": -90
+      },
+      {
+        "image": "gear-big",
+        "path": "assets/scenes/4-vision/gear-big.png",
+        "offsetX": -340,
+        "offsetY": -200,
+        "scale": 0.5,
+        "depth": -5,
+        "rotationSpeed": 70
+      }
+    ],
+    "frame": {
+      "image": "vision-viewfinder",
+      "path": "assets/scenes/4-vision/vision-viewfinder-device.png",
+      "scale": 1.0
+    },
+    "diskTemplate": {
+      "image": "vision-disk-template",
+      "path": "assets/scenes/4-vision/vision-disk-template.png",
+      "offsetX": -384,
+      "offsetY": -25,
+      "scale": 1.15
+    },
+    "viewfinder": {
+      "image": "vision-viewfinder-eyepiece",
+      "path": "assets/scenes/4-vision/viewfinder2.png",
+      "offsetX": -120,
+      "offsetY": -50,
+      "scale": 1.0
+    },
+    "lens": {
+      "image": "lens",
+      "path": "assets/scenes/4-vision/lens.png",
+      "offsetX": -83,
+      "offsetY": -50,
+      "scale": 1.02,
+      "depth": 27,
+      "alpha": 1
+    },
+    "selectedImage": {
+      "scale": 0.35,
+      "offsetX": 38,
+      "offsetY": -1,
+      "backgroundColor": "#ffffff",
+      "circularMask": {
+        "radius": 200,
+        "offsetX": 0,
+        "offsetY": 0,
+        "debug": false
+      }
+    },
+    "paperPrinter": {
+      "offsetX": 476,
+      "offsetY": -312,
+      "width": 260,
+      "height": 300,
+      "fontSize": "20px",
+      "textPaddingTop": 20,
+      "textPaddingSide": 20,
+      "animationDistance": 260,
+      "animationDuration": 2200,
+      "fallOffDuration": 1000,
+      "nextPaperDelay": 100,
+      "paperAlpha": 0.95,
+      "stepSize": 30,
+      "mask": {
+        "width": 320,
+        "height": 1000,
+        "offsetX": 0,
+        "offsetY": 265,
+        "debugMask": false,
+        "enabled": true
+      }
+    },
+    "diskScale": 1.0,
+    "diskInitialRotation": 0.25,
+    "diskGeneration": {
+      "size": 600,
+      "imageSize": 105,
+      "imageRadius": 120
+    },
+    "robotHand": {
+      "image": "robot-hand",
+      "path": "assets/scenes/4-vision/robot-hand.png",
+      "scale": 0.6,
+      "initialDelay": 1000,
+      "entryDuration": 1000,
+      "exitDuration": 1200,
+      "pauseDuration": 300,
+      "entryFrom": "left",
+      "handOffsetFromDisk": {"x": -320, "y": 0}
+    },
+    "diskLoading": {
+      "initialRotation": true,
+      "rotationDuration": 2000,
+      "rotationEase": "Power2"
+    },
+    "lensAnimation": {
+      "enabled": true,
+      "opaqueAlpha": 1.0,
+      "transparentAlpha": 0.3,
+      "transitionDuration": 800,
+      "transitionEase": "Sine.easeInOut"
+    },
+    "characterReset": {
+      "enabled": true,
+      "fadeOutDuration": 30,
+      "characterDelay": 50,
+      "resetEase": "Power2.easeIn"
+    },
+    "characterLoad": {
+      "delay": 100,
+      "duration": 30,
+      "ease": "Quad.easeOut"
+    },
+    "gearGroups": {
+      "left": [2],
+      "right": [0, 1]
+    },
+    "transitions": {
+      "completionPause": 1000,
+      "paperFallDuration": 600,
+      "paperFallRotation": 0,
+      "paperFallScale": 0.8,
+      "diskSwapPause": 500
+    }
+  },
+
+  "audio": {
+    "enabled": true,
+    "diskClick": {
+      "key": "vision-disk-click",
+      "path": "assets/scenes/4-vision/sfx-disk-click.mp3",
+      "volume": 1.0,
+      "enabled": true
+    },
+    "paperPrint": {
+      "key": "vision-paper-print",
+      "path": "assets/scenes/4-vision/sfx-paper-print.mp3",
+      "volume": 0.1,
+      "loop": true,
+      "enabled": true
+    },
+    "gearAmbience": {
+      "key": "vision-gear-ambience",
+      "path": "assets/scenes/4-vision/sfx-gear-ambience.mp3",
+      "volume": 0.4,
+      "loop": true,
+      "enabled": true
+    },
+    "letterClick": {
+      "key": "vision-letter-click",
+      "path": "assets/scenes/4-vision/sfx-letter-click.wav",
+      "volume": 0.05,
+      "enabled": true
+    }
+  },
+
+  "themes": {
+    "utopia": [
+      {
+        "name": "Focused",
+        "image": "robot-01-goal-oriented",
+        "backgroundColor": "#ffffff",
+        "blurb": "Agents pursue clear objectives, breaking complex goals into steps and executing with purpose."
+      },
+      {
+        "name": "Aimless",
+        "image": "robot-02-aimless",
+        "backgroundColor": "#000000",
+        "blurb": "Without clear goals, agents burn tokens and cycles producing nothing of value."
+      },
+      {
+        "name": "Safe",
+        "image": "robot-03-safe",
+        "backgroundColor": "#ffffff",
+        "blurb": "Guardrails and policy enforcement keep agents operating within trusted boundaries."
+      },
+      {
+        "name": "Vulnerable",
+        "image": "robot-04-vulnerable",
+        "backgroundColor": "#000000",
+        "blurb": "Unprotected agents become attack surfaces, leaking data or executing harmful actions."
+      },
+      {
+        "name": "Dependable",
+        "image": "robot-05-dependable",
+        "backgroundColor": "#ffffff",
+        "blurb": "Agents deliver consistent results you can build workflows around."
+      },
+      {
+        "name": "Unreliable",
+        "image": "robot-06-unreliable",
+        "backgroundColor": "#000000",
+        "blurb": "Inconsistent outputs erode trust and make agents impossible to depend on."
+      }
+    ],
+    "dystopia": [
+      {
+        "name": "Adaptive",
+        "image": "robot-07-adaptive",
+        "backgroundColor": "#ffffff",
+        "blurb": "Agents learn from context and adjust their approach as conditions change."
+      },
+      {
+        "name": "Rigid",
+        "image": "robot-08-rigid",
+        "backgroundColor": "#000000",
+        "blurb": "Agents that can't adapt break the moment conditions deviate from expectations."
+      },
+      {
+        "name": "Useful",
+        "image": "robot-09-useful",
+        "backgroundColor": "#ffffff",
+        "blurb": "Every action produces meaningful output that moves work forward."
+      },
+      {
+        "name": "Noise",
+        "image": "robot-10-noise",
+        "backgroundColor": "#000000",
+        "blurb": "Agents generate volume without substance, drowning signal in hallucination."
+      },
+      {
+        "name": "Abundance",
+        "image": "robot-11-abundance",
+        "backgroundColor": "#ffffff",
+        "blurb": "Intelligence becomes cheap, scalable, and broadly accessible."
+      },
+      {
+        "name": "Inequality",
+        "image": "robot-12-concentration",
+        "backgroundColor": "#000000",
+        "blurb": "Intelligence becomes gated by access, cost, or control."
+      }
+    ]
+  }
+}

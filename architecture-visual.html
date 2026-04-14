@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop Scene Architecture — Backend vs Frontend</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; padding: 2rem; }
+
+  h1 { text-align: center; font-size: 1.6rem; font-weight: 600; margin-bottom: .3rem; color: #fff; }
+  .subtitle { text-align: center; font-size: .95rem; color: #888; margin-bottom: 2rem; }
+
+  .tabs { display: flex; justify-content: center; gap: .5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .tab { padding: .6rem 1.4rem; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d25; cursor: pointer; font-size: .9rem; color: #aaa; transition: all .2s; user-select: none; }
+  .tab:hover { border-color: #444; color: #ccc; }
+  .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
+
+  .diagram-area { max-width: 1060px; margin: 0 auto; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Legend */
+  .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1.2rem 0 1.5rem; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: .4rem; font-size: .8rem; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .dot-py { background: #f59e0b; }
+  .dot-js { background: #8b5cf6; }
+  .dot-new { background: #22c55e; }
+  .dot-gap { background: #ef4444; }
+  .dot-existing { background: #2563eb; }
+  .dot-network { background: #06b6d4; }
+
+  /* Swim lane layout */
+  .swim-container { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; min-height: 500px; }
+  @media (max-width: 768px) { .swim-container { grid-template-columns: 1fr; } .swim-mid { display: none; } }
+
+  .swim-lane {
+    border: 1px solid #2a2d35;
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+  }
+  .swim-py { background: #18170e; border-color: #f59e0b30; }
+  .swim-js { background: #150e1e; border-color: #8b5cf630; }
+
+  .swim-header {
+    display: flex; align-items: center; gap: .6rem;
+    margin-bottom: .5rem; padding-bottom: .6rem;
+    border-bottom: 1px solid #ffffff10;
+  }
+  .swim-header .icon { font-size: 1.3rem; }
+  .swim-header .title { font-weight: 700; font-size: 1rem; }
+  .swim-header .tech { font-size: .75rem; color: #888; }
+
+  .swim-mid {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: .3rem; padding-top: 3.5rem;
+  }
+  .swim-mid .connector {
+    writing-mode: vertical-lr; text-orientation: mixed;
+    font-size: .7rem; color: #06b6d4; font-weight: 600; letter-spacing: .05em;
+  }
+  .swim-mid .arrow-lr { color: #06b6d4; font-size: 1.1rem; }
+
+  /* Boxes */
+  .box {
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    font-size: .82rem;
+    line-height: 1.4;
+    border: 1px solid;
+    position: relative;
+  }
+  .box .label { font-weight: 700; font-size: .88rem; margin-bottom: .2rem; }
+  .box .detail { font-size: .75rem; opacity: .8; }
+  .box .file { font-size: .7rem; font-family: 'SF Mono', 'Fira Code', monospace; opacity: .55; margin-top: .2rem; }
+
+  .box-py { background: #1f1d0f; border-color: #f59e0b40; color: #fcd34d; }
+  .box-js { background: #1a1028; border-color: #8b5cf640; color: #c4b5fd; }
+  .box-network { background: #0c1a1f; border-color: #06b6d440; color: #67e8f9; }
+  .box-gap { background: #2d1a1a; border-color: #ef444455; color: #fca5a5; }
+  .box-new-py { background: #1a2010; border-color: #22c55e40; color: #86efac; }
+  .box-new-js { background: #102010; border-color: #22c55e40; color: #86efac; }
+  .box-user { background: #1d1d26; border-color: #64748b40; color: #94a3b8; }
+  .box-existing { background: #1a2332; border-color: #2563eb55; color: #93b4e8; }
+
+  .arrow-down { text-align: center; color: #555; font-size: 1.2rem; padding: .15rem 0; }
+
+  /* Side-by-side panels */
+  .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  @media (max-width: 768px) { .side-by-side { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #15171e;
+    border: 1px solid #2a2d35;
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .panel h3 { font-size: 1rem; margin-bottom: 1rem; }
+
+  .step { display: flex; align-items: flex-start; gap: .6rem; margin-bottom: .7rem; }
+  .step-num {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; flex-shrink: 0;
+  }
+  .step-num.blue { background: #1e3a5f; color: #60a5fa; }
+  .step-num.red { background: #3b1010; color: #f87171; }
+  .step-text { font-size: .82rem; line-height: 1.45; }
+  .step-text strong { color: #fff; }
+
+  /* Progress bar */
+  .summary-bar {
+    background: #15171e; border: 1px solid #2a2d35; border-radius: 12px;
+    padding: 1.2rem 1.5rem; margin-top: 1.5rem; text-align: center;
+  }
+  .progress-track { background: #1e2028; border-radius: 8px; height: 20px; margin: .8rem auto; max-width: 500px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #2563eb, #22c55e); width: 83%; }
+  .progress-label { font-size: .8rem; color: #aaa; margin-top: .3rem; }
+
+  /* Effort table */
+  .effort-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  .effort-table th { text-align: left; font-size: .78rem; color: #888; padding: .5rem .8rem; border-bottom: 1px solid #2a2d35; }
+  .effort-table td { font-size: .82rem; padding: .5rem .8rem; border-bottom: 1px solid #1e2028; }
+  .tag { display: inline-block; padding: .15rem .5rem; border-radius: 4px; font-size: .72rem; font-weight: 600; }
+  .tag-small { background: #14532d; color: #4ade80; }
+  .tag-opt { background: #1e1b4b; color: #a5b4fc; }
+  .tag-py { background: #422006; color: #fbbf24; }
+  .tag-js { background: #2e1065; color: #c4b5fd; }
+  .tag-both { background: #164e63; color: #67e8f9; }
+
+  .note { font-size: .8rem; color: #888; line-height: 1.5; margin-top: 1rem; padding: .8rem; background: #1a1d25; border-radius: 8px; border-left: 3px solid #2563eb; }
+
+  /* Numbered flow */
+  .num-flow { counter-reset: flow-step; }
+  .num-flow .box::before {
+    counter-increment: flow-step;
+    content: counter(flow-step);
+    position: absolute; top: -.5rem; left: -.5rem;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #2563eb; color: #fff;
+    font-size: .65rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .num-flow .box-py::before { background: #d97706; }
+  .num-flow .box-js::before { background: #7c3aed; }
+  .num-flow .box-network::before { background: #0891b2; }
+</style>
+</head>
+<body>
+
+<h1>Workshop Scene: Architecture Map</h1>
+<p class="subtitle">Backend (Python) vs Frontend (JS) — what lives where, and what's needed</p>
+
+<div class="tabs">
+  <div class="tab active" data-view="lanes">Swim Lanes</div>
+  <div class="tab" data-view="current">Today's Flow</div>
+  <div class="tab" data-view="goal">Goal Flow</div>
+  <div class="tab" data-view="gap">The Gap</div>
+  <div class="tab" data-view="effort">Effort</div>
+</div>
+
+<div class="diagram-area">
+
+  <!-- ===================== VIEW: SWIM LANES ===================== -->
+  <div class="view active" id="view-lanes">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-py"></div> Python / FastAPI</div>
+      <div class="legend-item"><div class="legend-dot dot-js"></div> JavaScript / Phaser 3</div>
+      <div class="legend-item"><div class="legend-dot dot-network"></div> Network boundary (HTTP &amp; WebSocket)</div>
+    </div>
+
+    <div class="swim-container">
+      <!-- LEFT: Backend -->
+      <div class="swim-lane swim-py">
+        <div class="swim-header">
+          <span class="icon">&#x1F40D;</span>
+          <div>
+            <div class="title">Backend</div>
+            <div class="tech">Python &middot; FastAPI &middot; Uvicorn</div>
+          </div>
+        </div>
+
+        <div class="box box-py">
+          <div class="label">POST /api/agentcore/command</div>
+          <div class="detail">Receives command text, generates toolOutputs[] via keyword matching (mock) or AWS AgentCore</div>
+          <div class="file">backend/main.py : lines 110-158</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-py">
+          <div class="label">Command Processing</div>
+          <div class="detail">Parses "move left", "wave", etc. → builds tool output objects with parameters</div>
+          <div class="file">backend/main.py : lines 132-154</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-py">
+          <div class="label">Returns JSON Response</div>
+          <div class="detail">{ response: "text", toolOutputs: [{toolName, parameters, result}] }</div>
+        </div>
+
+        <div style="margin-top:auto; padding-top:.8rem; border-top: 1px dashed #f59e0b20;">
+          <div class="box box-py">
+            <div class="label">WebSocket Handler</div>
+            <div class="detail">Currently handles: ping/pong, get_state only</div>
+            <div class="file">backend/main.py : lines 314-330</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE: Network -->
+      <div class="swim-mid">
+        <div class="arrow-lr">&#x2190;</div>
+        <div class="connector">HTTP</div>
+        <div class="arrow-lr">&#x2192;</div>
+        <div style="height:2rem"></div>
+        <div class="arrow-lr">&#x21C4;</div>
+        <div class="connector">WebSocket</div>
+        <div class="arrow-lr">&#x21C4;</div>
+      </div>
+
+      <!-- RIGHT: Frontend -->
+      <div class="swim-lane swim-js">
+        <div class="swim-header">
+          <span class="icon">&#x26A1;</span>
+          <div>
+            <div class="title">Frontend</div>
+            <div class="tech">JavaScript &middot; Phaser 3 &middot; Vite</div>
+          </div>
+        </div>
+
+        <div class="box box-js">
+          <div class="label">WorkshopScene</div>
+          <div class="detail">handleCommand() — captures voice/typed input from the game UI</div>
+          <div class="file">src/scenes/WorkshopScene.js</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-js">
+          <div class="label">AgentCoreService</div>
+          <div class="detail">sendCommand() — HTTP client, sends POST, receives response + toolOutputs</div>
+          <div class="file">src/services/AgentCoreService.js</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-js">
+          <div class="label">AgentCoreService</div>
+          <div class="detail">processToolOutputs() — loops through toolOutputs[], emits <code>agentcore:tool-output</code> Phaser events</div>
+          <div class="file">src/services/AgentCoreService.js : line 965</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-js">
+          <div class="label">GameControlBridge</div>
+          <div class="detail">Listens for tool-output events → routes to handleMoveCharacterTool(), handlePerformGestureTool(), etc. → emits <code>game:action-requested</code></div>
+          <div class="file">src/bridge/GameControlBridge.js : lines 67-72</div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="box box-js">
+          <div class="label">WorkshopScene</div>
+          <div class="detail">executeGameAction() — runs the character tween/animation</div>
+          <div class="file">src/scenes/WorkshopScene.js</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Reading this diagram:</strong> Left = Python running on the server. Right = JavaScript running in the browser. The middle column is the network boundary (HTTP requests and WebSocket connection). Today, commands flow right→left→right — the frontend initiates everything.
+    </div>
+  </div>
+
+  <!-- ===================== VIEW: CURRENT FLOW ===================== -->
+  <div class="view" id="view-current">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-py"></div> Python (backend)</div>
+      <div class="legend-item"><div class="legend-dot dot-js"></div> JavaScript (frontend)</div>
+      <div class="legend-item"><div class="legend-dot dot-network"></div> Network hop</div>
+    </div>
+    <div class="flow num-flow">
+      <div class="box box-user"><div class="label">You (Voice or Typing)</div><div class="detail">Command entered in the game UI</div></div>
+      <div class="arrow-down">↓</div>
+      <div class="box box-js"><div class="label">WorkshopScene.handleCommand()</div><div class="detail">Captures input in the browser</div><div class="file">src/scenes/WorkshopScene.js</div></div>
+      <div class="arrow-down">↓</div>
+      <div class="box box-js"><div class="label">AgentCoreService.sendCommand()</div><div class="detail">Builds HTTP request with { command, enableTools: true }</div><div class="file">src/services/AgentCoreService.js</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓ HTTP POST</div>
+      <div class="box box-network"><div class="label">Network: POST /api/agentcore/command</div><div class="detail">Crosses from browser → server</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓</div>
+      <div class="box box-py"><div class="label">FastAPI endpoint</div><div class="detail">Processes command, generates toolOutputs[]</div><div class="file">backend/main.py</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓ HTTP Response</div>
+      <div class="box box-network"><div class="label">Network: JSON response</div><div class="detail">{ response, toolOutputs[] } crosses server → browser</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓</div>
+      <div class="box box-js"><div class="label">AgentCoreService.processToolOutputs()</div><div class="detail">Emits <code>agentcore:tool-output</code> Phaser event per tool output</div><div class="file">src/services/AgentCoreService.js</div></div>
+      <div class="arrow-down">↓</div>
+      <div class="box box-js"><div class="label">GameControlBridge</div><div class="detail">Routes by toolName → emits <code>game:action-requested</code></div><div class="file">src/bridge/GameControlBridge.js</div></div>
+      <div class="arrow-down">↓</div>
+      <div class="box box-js"><div class="label">WorkshopScene → Character Moves!</div><div class="detail">move_character / perform_gesture / interact_object</div><div class="file">src/scenes/WorkshopScene.js</div></div>
+    </div>
+    <div class="note">
+      <strong>Notice:</strong> The backend does one thing (process command → return tool outputs). All the game logic lives in the frontend JS. The backend is stateless for commands — it doesn't need to know about Phaser, scenes, or character state.
+    </div>
+  </div>
+
+  <!-- ===================== VIEW: GOAL FLOW ===================== -->
+  <div class="view" id="view-goal">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-py"></div> Python (backend)</div>
+      <div class="legend-item"><div class="legend-dot dot-js"></div> JavaScript (frontend)</div>
+      <div class="legend-item"><div class="legend-dot dot-new"></div> New code to write</div>
+      <div class="legend-item"><div class="legend-dot dot-network"></div> Network</div>
+    </div>
+    <div class="flow num-flow">
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;justify-content:center;">
+        <div class="box box-user" style="min-width:140px"><div class="label">Game UI</div><div class="detail">Voice / Typed</div></div>
+        <span style="color:#555;font-size:.85rem">or</span>
+        <div class="box box-new-py" style="min-width:180px; border-color:#22c55e80;"><div class="label">External Caller</div><div class="detail">Postman, script, another service</div></div>
+      </div>
+      <div class="arrow-down" style="color:#06b6d4">↓ HTTP POST</div>
+      <div class="box box-new-py" style="border-color:#22c55e80;">
+        <div class="label">NEW: POST /api/external/command</div>
+        <div class="detail">Processes the command AND pushes result + toolOutputs to connected WebSocket clients</div>
+        <div class="file">backend/main.py — new endpoint (~20 lines)</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="box box-py"><div class="label">Same command processing</div><div class="detail">Generates toolOutputs[] exactly as today</div><div class="file">backend/main.py</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓ WebSocket push</div>
+      <div class="box box-network"><div class="label">WS message: { type: "tool_outputs", toolOutputs }</div><div class="detail">Backend pushes to connected frontend client(s)</div></div>
+      <div class="arrow-down" style="color:#06b6d4">↓</div>
+      <div class="box box-new-js" style="border-color:#22c55e80;">
+        <div class="label">NEW: handleWebSocketMessage() branch</div>
+        <div class="detail">Add: if (data.type === 'tool_outputs') → this.processToolOutputs(data.toolOutputs)</div>
+        <div class="file">src/services/AgentCoreService.js — ~5 lines</div>
+      </div>
+      <div class="arrow-down">↓ existing pipeline takes over</div>
+      <div class="box box-js"><div class="label">GameControlBridge → Character Moves!</div><div class="detail">No changes needed — same event-driven pipeline</div><div class="file">src/bridge/GameControlBridge.js + WorkshopScene.js</div></div>
+    </div>
+    <div class="note">
+      <strong>Key point:</strong> You only write new code in <span style="color:#fcd34d">2 files</span>. One Python change (new endpoint + WS push), one JS change (~5 lines in the WS message handler). Everything downstream is untouched.
+    </div>
+  </div>
+
+  <!-- ===================== VIEW: THE GAP ===================== -->
+  <div class="view" id="view-gap">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-existing"></div> Works today</div>
+      <div class="legend-item"><div class="legend-dot dot-gap"></div> The gap</div>
+    </div>
+    <div class="side-by-side">
+      <div class="panel">
+        <h3 style="color:#60a5fa">What Works Today</h3>
+        <div class="step"><div class="step-num blue">1</div><div class="step-text"><strong>Backend endpoint</strong> <span class="tag tag-py">Python</span> — POST /api/agentcore/command accepts commands and returns tool outputs</div></div>
+        <div class="step"><div class="step-num blue">2</div><div class="step-text"><strong>Tool output → game action</strong> <span class="tag tag-js">JS</span> — AgentCoreService → GameControlBridge → WorkshopScene is fully wired</div></div>
+        <div class="step"><div class="step-num blue">3</div><div class="step-text"><strong>WebSocket connection</strong> <span class="tag tag-both">Both</span> — Frontend ↔ Backend WS exists (handles ping/pong and state)</div></div>
+        <div class="step"><div class="step-num blue">4</div><div class="step-text"><strong>Global access</strong> <span class="tag tag-js">JS</span> — window.agentCoreService is exposed; you can test from browser console right now</div></div>
+      </div>
+      <div class="panel">
+        <h3 style="color:#f87171">What's Missing</h3>
+        <div class="step"><div class="step-num red">A</div><div class="step-text"><strong>No external entry point</strong> <span class="tag tag-py">Python</span> — Backend returns tool outputs to the HTTP caller, not to the running game. Need a new endpoint that pushes via WS.</div></div>
+        <div class="step"><div class="step-num red">B</div><div class="step-text"><strong>WS doesn't push tool outputs</strong> <span class="tag tag-py">Python</span> — WebSocket handler only does ping/pong and get_state. Need to add WS client tracking + push logic.</div></div>
+        <div class="step"><div class="step-num red">C</div><div class="step-text"><strong>Frontend drops WS tool outputs</strong> <span class="tag tag-js">JS</span> — handleWebSocketMessage() has no branch for tool_outputs. Even if backend sent them, they'd be ignored.</div></div>
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div style="font-size:.95rem;font-weight:600;color:#fff;">Overall Completeness</div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-label">~83% done — the hard parts (game actions, event system, tool pipeline) are all built</div>
+    </div>
+  </div>
+
+  <!-- ===================== VIEW: EFFORT ===================== -->
+  <div class="view" id="view-effort">
+    <div class="panel" style="max-width:750px;margin:0 auto;">
+      <h3 style="color:#fff;">What It Would Take</h3>
+      <table class="effort-table">
+        <thead><tr><th>Task</th><th>Language</th><th>File</th><th>Size</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>New REST endpoint</strong><br><span style="color:#888;font-size:.78rem">POST /api/external/command — processes command + pushes via WS</span></td>
+            <td><span class="tag tag-py">Python</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">backend/main.py</td>
+            <td><span class="tag tag-small">~20 lines</span></td>
+          </tr>
+          <tr>
+            <td><strong>WS client tracking</strong><br><span style="color:#888;font-size:.78rem">Store connected WS clients so the endpoint can push to them</span></td>
+            <td><span class="tag tag-py">Python</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">backend/main.py</td>
+            <td><span class="tag tag-small">~10 lines</span></td>
+          </tr>
+          <tr>
+            <td><strong>WS tool output handler</strong><br><span style="color:#888;font-size:.78rem">Add "tool_outputs" branch in handleWebSocketMessage()</span></td>
+            <td><span class="tag tag-js">JS</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">src/services/AgentCoreService.js</td>
+            <td><span class="tag tag-small">~5 lines</span></td>
+          </tr>
+          <tr style="opacity:.6">
+            <td><strong>Command queue / sequencer</strong><br><span style="color:#888;font-size:.78rem">Chain commands, wait for each to finish</span></td>
+            <td><span class="tag tag-both">Both</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">main.py + AgentCoreService.js</td>
+            <td><span class="tag tag-opt">Optional</span></td>
+          </tr>
+          <tr style="opacity:.6">
+            <td><strong>GET /api/tools</strong><br><span style="color:#888;font-size:.78rem">Let external callers discover available tools &amp; schemas</span></td>
+            <td><span class="tag tag-py">Python</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">backend/main.py</td>
+            <td><span class="tag tag-opt">Optional</span></td>
+          </tr>
+          <tr style="opacity:.6">
+            <td><strong>GET /api/game/state</strong><br><span style="color:#888;font-size:.78rem">Query character position, animation state</span></td>
+            <td><span class="tag tag-py">Python</span></td>
+            <td style="font-family:monospace;font-size:.78rem;">backend/main.py</td>
+            <td><span class="tag tag-opt">Optional</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:1.2rem;">
+        <strong>Bottom line:</strong> The required work is <span style="color:#fcd34d">2 changes in Python</span> (new endpoint + WS tracking, both in main.py) and <span style="color:#c4b5fd">1 change in JS</span> (~5 lines in AgentCoreService.js). The grayed-out rows are nice-to-haves. The architecture's event-driven design means the game action layer doesn't care where commands originate.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('view-' + tab.dataset.view).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+  "sceneId": "ConclusionScene",
+  "sceneType": "conclusion",
+  "duration": 480,
+  "autoAdvance": false,
+  "background": {
+    "image": "assets/scenes/8-conclusion/conclusion_background.png",
+    "textureKey": "conclusion-bg",
+    "color": "#0a0a0f",
+    "scale": 1.7,
+    "depth": 0
+  },
+  "robotArmy": {
+    "enabled": true,
+    "spritesheet": {
+      "key": "robot-march",
+      "path": "assets/scenes/8-conclusion/robot-march-sheet.png",
+      "frameWidth": 534,
+      "frameHeight": 702,
+      "totalFrames": 33
+    },
+    "animation": {
+      "key": "march",
+      "startFrame": 0,
+      "endFrame": 32,
+      "frameRate": 24,
+      "repeat": -1
+    },
+    "perspective": {
+      "horizonYRatio": 0.15,
+      "frontYRatio": 1.0,
+      "frontScale": 0.9,
+      "colSpacing": 320,
+      "rowSpacing": 0.2,
+      "power": 1.5
+    },
+    "formation": {
+      "numRows": 60,
+      "numCols": 60,
+      "backScaleCutoff": 0.012,
+      "staggerAnimation": true
+    },
+    "vignette": {
+      "enabled": true,
+      "fadeStart": 0.4,
+      "strength": 0.5
+    },
+    "groundGrid": {
+      "enabled": true,
+      "lineColor": "0x888888",
+      "lineAlpha": 0.25,
+      "lineWidth": 1.5,
+      "tileSize": 0.5
+    }
+  },
+  "qrCode": {
+    "enabled": true,
+    "image": "assets/scenes/8-conclusion/qr-code.png",
+    "textureKey": "conclusion-qr",
+    "x": 960,
+    "y": 750,
+    "scale": 0.5,
+    "depth": 1000
+  },
+  "text": [
+    {
+      "content": "Conclusion",
+      "fontSize": "48px",
+      "fontFamily": "Arial",
+      "color": "#FFD700",
+      "y": 80,
+      "style": {
+        "stroke": "#000000",
+        "strokeThickness": 6
+      },
+      "depth": 200
+    }
+  ],
+  "controls": {
+    "clickToAdvance": true,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "OpeningScene"
+  }
+}

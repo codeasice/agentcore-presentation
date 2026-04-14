@@ -1,0 +1,179 @@
+/* Design Tokens - Steampunk Hardware Interface Aesthetic */
+
+:root {
+  /* Color Palette - Primary */
+  --color-brass: #B8860B;
+  --color-brass-dark: #4a3a1a;
+  --color-copper: #B87333;
+  --color-copper-light: #CD7F32;
+  --color-gold: #FFD700;
+  --color-warm-orange: #FFA500;
+  --color-warm-orange-dark: #FF8C00;
+
+  /* Color Palette - Backgrounds */
+  --color-dark-workshop: #1a1a1a;
+  --color-dark-workshop-mid: #2d2d2d;
+  --color-dark-workshop-light: #3a3a3a;
+
+  /* Color Palette - Text */
+  --color-text-on-brass: #000000;
+  --color-text-on-dark: #F5F5DC;
+  --color-text-on-dark-alt: #FFF8DC;
+  --color-code-text: #228B22;
+  --color-code-text-dark: #2F4F2F;
+
+  /* Color Palette - Semantic */
+  --color-primary: var(--color-brass);
+  --color-secondary: var(--color-copper);
+  --color-success: var(--color-gold);
+  --color-warning: var(--color-warm-orange);
+  --color-error: #8B0000;
+  --color-info: var(--color-copper-light);
+
+  /* Color Palette - Accents */
+  --color-gear-metal: #696969;
+  --color-gear-metal-light: #808080;
+
+  /* Typography - Font Families */
+  --font-display: 'Cinzel', 'Playfair Display', serif;
+  --font-body: 'Cinzel', 'Playfair Display', serif;
+  --font-code: 'Courier New', 'Consolas', monospace;
+
+  /* Typography - Font Sizes (Optimized for Projector/Large Screen) */
+  --font-size-h1: 32px;
+  --font-size-h2: 24px;
+  --font-size-h3: 20px;
+  --font-size-body-large: 18px;
+  --font-size-body: 16px;
+  --font-size-code: 16px;
+  --font-size-small: 14px;
+
+  /* Typography - Font Weights */
+  --font-weight-heading: 700;
+  --font-weight-body: 400;
+  --font-weight-code: 400;
+
+  /* Typography - Line Heights */
+  --line-height-heading: 1.4;
+  --line-height-body: 1.7;
+  --line-height-code: 1.6;
+
+  /* Typography - Letter Spacing */
+  --letter-spacing-heading: 0.05em;
+  --letter-spacing-body: 0.02em;
+  --letter-spacing-code: 0;
+
+  /* Spacing System (8px base unit) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+  --spacing-xxxl: 64px;
+
+  /* Component Spacing */
+  --spacing-panel-internal: var(--spacing-md);
+  --spacing-panel-between: var(--spacing-lg);
+
+  /* Borders */
+  --border-width-standard: 2px;
+  --border-width-thick: 3px;
+  --border-color-copper: var(--color-copper);
+  --border-color-gold: var(--color-gold);
+  --border-radius-panel: 4px;
+
+  /* Shadows */
+  --shadow-panel: 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-modal: 0 8px 16px rgba(0, 0, 0, 0.5);
+
+  /* Z-Index Layers */
+  --z-index-base: 1000;
+  --z-index-overlay: 2000;
+  --z-index-modal: 3000;
+  --z-index-modal-backdrop: 2900;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-standard: 300ms ease;
+  --transition-slow: 500ms ease;
+
+  /* Focus Indicators */
+  --focus-outline-width: 2px;
+  --focus-outline-color: var(--color-gold);
+  --focus-outline-offset: 2px;
+}
+
+/* Base Typography Styles */
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-body);
+  color: var(--color-text-on-dark);
+  background-color: var(--color-dark-workshop);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--color-text-on-dark);
+}
+
+h1 { font-size: var(--font-size-h1); }
+h2 { font-size: var(--font-size-h2); }
+h3 { font-size: var(--font-size-h3); }
+
+code, pre {
+  font-family: var(--font-code);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  letter-spacing: var(--letter-spacing-code);
+  color: var(--color-code-text);
+}
+
+/* Hardware Panel Base Styles */
+.hardware-panel {
+  background-color: var(--color-brass);
+  border: var(--border-width-standard) solid var(--border-color-copper);
+  border-radius: var(--border-radius-panel);
+  box-shadow: var(--shadow-panel);
+  padding: var(--spacing-panel-internal);
+  position: relative;
+}
+
+.hardware-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: var(--panel-background-image, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.3;
+  pointer-events: none;
+  border-radius: var(--border-radius-panel);
+}
+
+/* Focus Styles for Accessibility */
+*:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/* Utility Classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

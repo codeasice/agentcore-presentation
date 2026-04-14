@@ -1,0 +1,119 @@
+{
+  "sceneId": "AboutScene",
+  "sceneType": "introduction",
+  "duration": 300,
+  "autoAdvance": false,
+  "background": {
+    "image": "assets/scenes/1-opening/city-background-full.jpg",
+    "textureKey": "about-bg",
+    "depth": 0,
+    "overlay": {
+      "enabled": true,
+      "color": "#0a0a1a",
+      "alpha": 0.6
+    }
+  },
+  "animation": {
+    "signAnimationDelay": 800,
+    "signAnimationDuration": 400,
+    "signSoundLeadTime": 75,
+    "signFoldAngle": 90,
+    "signThunkSound": "assets/scenes/2-about/thunk.wav",
+    "signThunkVolume": 0.7
+  },
+  "text": [
+    {
+      "content": "Introduction",
+      "fontSize": "48px",
+      "fontFamily": "Arial",
+      "color": "#FFD700",
+      "style": {
+        "stroke": "#000000",
+        "strokeThickness": 6
+      }
+    },
+    {
+      "content": "Tonight's promise (3–5 min)\n\n- This is a live, interactive demo (not a video)\n- I’ll build an \"automaton\" agent in front of you\n- You’ll see the commands + what’s happening behind the curtain\n- Expect some rough edges — we’ll handle failure modes on purpose\n\nGoal: make AgentCore feel tangible, not theoretical",
+      "fontSize": "24px",
+      "fontFamily": "Arial",
+      "color": "#CCCCCC",
+      "align": "left",
+      "style": {
+        "backgroundColor": "rgba(0,0,0,0.65)",
+        "padding": { "x": 18, "y": 14 },
+        "stroke": "#000000",
+        "strokeThickness": 4,
+        "wordWrap": { "width": 900, "useAdvancedWrap": true },
+        "lineSpacing": 6
+      }
+    }
+  ],
+  "balloon": {
+    "x": 0.25,
+    "y": -0.26,
+    "scale": 0.8
+  },
+  "cody": {
+    "x": 0.275,
+    "y": 0.098,
+    "scale": 0.4,
+    "depth": 100,
+    "frameRate": 12
+  },
+  "automaton": {
+    "depth": 10,
+    "spritesheet": "assets/scenes/6-workshop/robot_powerup-sheet.png",
+    "frameWidth": 486,
+    "frameHeight": 536,
+    "totalFrames": 38,
+    "frameRate": 16,
+    "repeat": 0,
+    "yoyo": false,
+    "entrance": {
+      "startX": 0.34,
+      "startY": 0.27,
+      "startScale": 0.6,
+      "endX": 0.36,
+      "endY": 0.20,
+      "endScale": 0.6,
+      "duration": 1500,
+      "ease": "Back.easeOut"
+    }
+  },
+  "sign": {
+    "image": "assets/scenes/2-about/sign.png",
+    "scale": 0.6,
+    "offsetX": 0,
+    "depth": 3,
+    "textOffsetY": 10,
+    "textColor": "#ffd700",
+    "textFont": "Arial",
+    "part1": {
+      "startY": 0.22,
+      "spacing": 150,
+      "signs": [
+        "CHIEF ARCHITECT, SOVRA\nLEAD AI STRATEGY & data initiatives",
+        "FORMER CTO/VP\nstartups & federal space",
+        "COFOUNDER\nKnoxDevs"
+      ]
+    },
+    "part2": {
+      "startY": 0.3,
+      "spacing": 140,
+      "signs": [
+        "This is a live, interactive demo\n",
+        "I'll build an \"automaton\"\nYou'll see the commands",
+        "Make AgentCore tangible, not theoretical"
+      ]
+    }
+  },
+  "controls": {
+    "clickToAdvance": true,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "AgentPrimerScene"
+  }
+}

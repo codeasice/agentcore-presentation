@@ -1,0 +1,6 @@
+{
+  "backendUrl": "http://localhost:8000",
+  "callbackPath": "/auth/callback",
+  "tokenRefreshBufferMs": 120000,
+  "storageKey": "agentcore_auth"
+}

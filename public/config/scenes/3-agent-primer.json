@@ -1,0 +1,236 @@
+{
+  "sceneId": "AgentPrimerScene",
+  "sceneType": "educational",
+  "duration": 1800,
+  "autoAdvance": false,
+  "background": {
+    "color": "#1a1a1a",
+    "depth": 0
+  },
+  "assets": {
+    "background": {
+      "path": "assets/scenes/3-agent-primer/workshop-background.png",
+      "x": 0,
+      "y": 0,
+      "scale": 1.0
+    },
+    "screen": {
+      "path": "assets/scenes/3-agent-primer/projection-screen.png",
+      "x": 1280,
+      "y": 600,
+      "scale": 1.25
+    },
+    "projectionBeam": {
+      "enabled": false,
+      "color": "0xFFD700",
+      "alpha": 0.4,
+      "dustParticles": false
+    },
+    "automatonIntact": {
+      "path": "assets/scenes/3-agent-primer/automaton-intact.png",
+      "x": 1280,
+      "y": 530,
+      "scale": 0.80465
+    },
+    "automatonCrossSection": {
+      "path": "assets/scenes/3-agent-primer/automaton-cross-section-no-hands.png",
+      "x": 1280,
+      "y": 530,
+      "scale": 0.80465,
+      "componentAlpha": 0.3
+    },
+    "blueprintOverlay": {
+      "path": "assets/scenes/3-agent-primer/blueprint-overlay.png",
+      "x": 950,
+      "y": 530,
+      "scale": 0.82,
+      "alpha": 0.4
+    },
+    "sawBladeImage": {
+      "path": "assets/scenes/3-agent-primer/saw-blade.png",
+      "x": 950,
+      "startY": -100,
+      "endY": 1050,
+      "scale": 0.8
+    },
+    "automatonMask": {
+      "enabled": true,
+      "x": 0,
+      "y": 0,
+      "width": 1100,
+      "height": 708,
+      "debug": false
+    }
+  },
+  "titleBlock": {
+    "x": 380,
+    "y": 680
+  },
+  "technicalNotations": {
+    "enabled": true,
+    "heightLineOffset": 40,
+    "widthLineOffset": 0,
+    "heightLabel": "2.4m",
+    "widthLabel": "1.2m",
+    "frontViewLabel": "FRONT VIEW",
+    "frontViewOffsetX": 100,
+    "frontViewOffsetY": -10
+  },
+  "text": [
+    {
+      "content": "Agent Primer",
+      "fontSize": "48px",
+      "fontFamily": "Arial",
+      "color": "#FFD700",
+      "y": 50
+    },
+    {
+      "content": "↓ Down / Space to advance • ↑ Up for previous • → Right / ← Left to change scenes",
+      "fontSize": "20px",
+      "fontFamily": "Arial",
+      "color": "#CCCCCC",
+      "y": 550
+    }
+  ],
+  "glowColor": "0xFFBF00",
+  "glowAlpha": 0.7,
+  "textBlurbFont": "Georgia, serif",
+  "pointerColor": "0xFFD700",
+  "pulseScalePercent": 1,
+  "animations": {
+    "screenDescent": {
+      "duration": 3500,
+      "ease": "Sine.easeInOut",
+      "startY": -800
+    },
+    "projectorActivation": {
+      "duration": 1000,
+      "beamAlpha": 0.4
+    },
+    "automatonAppearance": {
+      "duration": 1500,
+      "pauseBefore": 2000
+    },
+    "sawBladeCut": {
+      "duration": 6000,
+      "ease": "Linear"
+    },
+    "frontHalfFalling": {
+      "duration": 1000,
+      "ease": "Quad.easeIn"
+    },
+    "automatonReveal": {
+      "duration": 500
+    },
+    "componentHighlight": {
+      "duration": 500,
+      "glowAlpha": 0.7
+    }
+  },
+  "audio": {
+    "screenDescent": {
+      "path": "audio/agent-primer/screen-descent.mp3",
+      "volume": 0.4
+    },
+    "projectorStart": {
+      "path": "audio/agent-primer/projector-start.mp3",
+      "volume": 0.3
+    },
+    "sawBladeCut": {
+      "path": "audio/agent-primer/saw-blade-cut.mp3",
+      "volume": 0.5
+    },
+    "automatonReveal": {
+      "path": "audio/agent-primer/automaton-reveal.mp3",
+      "volume": 0.4
+    },
+    "componentClick": {
+      "path": "audio/agent-primer/component-click.mp3",
+      "volume": 0.2,
+      "enabled": true
+    },
+    "workshopAmbience": {
+      "path": "audio/agent-primer/workshop-ambience.mp3",
+      "volume": 0.15,
+      "enabled": false,
+      "loop": true
+    }
+  },
+  "components": [
+    {
+      "id": 0,
+      "name": "LLM",
+      "anatomicalAnalogy": "Heart - Core Intelligence",
+      "keyFunction": "Generates reasoning and output; the core intelligence driving the agent",
+      "group": "Core",
+      "spritePath": "assets/scenes/3-agent-primer/robot heart.png",
+      "anatomicalX": 980,
+      "anatomicalY": 400,
+      "anatomicalScale": 0.1,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1800,
+      "blurbY": 280,
+      "arrowOffsetX": 0,
+      "arrowOffsetY": -50
+    },
+    {
+      "id": 1,
+      "name": "Prompt",
+      "anatomicalAnalogy": "Brain - The Blueprint & Context",
+      "keyFunction": "Defines intent, constraints, and personality — the foundational blueprint of the agent. In a basic agent, also holds context and memory as part of the prompt",
+      "group": "Core",
+      "spritePath": "assets/scenes/3-agent-primer/memory-brain.png",
+      "anatomicalX": 959,
+      "anatomicalY": 270,
+      "anatomicalScale": 0.65,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1050,
+      "blurbY": 280
+    },
+    {
+      "id": 2,
+      "name": "Runtime",
+      "anatomicalAnalogy": "Skeleton - Structure",
+      "keyFunction": "Where the agent exists, executes, and is orchestrated — the runtime infrastructure and the framework that ties all the pieces together",
+      "group": "Infrastructure",
+      "spritePath": "assets/scenes/3-agent-primer/robot-skeleton.png",
+      "anatomicalX": 960,
+      "anatomicalY": 690,
+      "anatomicalScale": 0.80465,
+      "anatomicalAlpha": 0.3,
+      "blurbX": 1800,
+      "blurbY": 430,
+      "arrowOffsetX": -250,
+      "arrowOffsetY": -250
+    },
+    {
+      "id": 3,
+      "name": "Tools",
+      "anatomicalAnalogy": "Hands - Action & Manipulation",
+      "keyFunction": "How the agent acts on the world through APIs, functions, and external integrations",
+      "group": "Interaction",
+      "spritePath": "assets/scenes/3-agent-primer/robot-hands.png",
+      "anatomicalX": 960,
+      "anatomicalY": 580,
+      "anatomicalScale": 0.80465,
+      "anatomicalAlpha": 0.2,
+      "blurbX": 1050,
+      "blurbY": 530,
+      "arrowOffsetX": -10,
+      "arrowOffsetY": -40
+    }
+  ],
+  "navigation": {
+    "bottom": true,
+    "keyboard": true
+  },
+  "controls": {
+    "clickToAdvance": false,
+    "keyboardShortcuts": true
+  },
+  "transition": {
+    "fadeIn": 500,
+    "fadeOut": 500,
+    "nextScene": "VisionScene"
+  }
+}

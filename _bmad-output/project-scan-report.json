@@ -1,0 +1,114 @@
+{
+  "workflow_version": "1.2.0",
+  "timestamps": {
+    "started": "2026-01-11T18:53:34.377Z",
+    "last_updated": "2026-01-11T19:00:14.355Z",
+    "completed": "2026-01-11T19:00:14.355Z"
+  },
+  "mode": "initial_scan",
+  "scan_level": "deep",
+  "project_root": "C:\\Users\\live\\dev\\agentcore-demo",
+  "output_folder": "C:\\Users\\live\\dev\\agentcore-demo\\_bmad-output",
+  "completed_steps": [
+    {
+      "step": "step_1",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:53:34.377Z",
+      "summary": "Classified as monolith with 1 part (web)"
+    },
+    {
+      "step": "step_2",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:56:37.189Z",
+      "summary": "Found 1 existing docs (README.md) and 14 analysis files"
+    },
+    {
+      "step": "step_3",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:56:37.189Z",
+      "summary": "Tech stack: Phaser 3.80.1 on JavaScript ES6+"
+    },
+    {
+      "step": "step_4",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:57:37.092Z",
+      "summary": "Conditional analysis complete, 3 files written (api-contracts, data-models, ui-components)"
+    },
+    {
+      "step": "step_5",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:57:37.092Z",
+      "summary": "Source tree documented"
+    },
+    {
+      "step": "step_6",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:58:53.781Z",
+      "summary": "Dev/deployment guides written"
+    },
+    {
+      "step": "step_8",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:58:53.781Z",
+      "summary": "Architecture docs written for 1 part"
+    },
+    {
+      "step": "step_9",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:59:26.681Z",
+      "summary": "All supporting docs written"
+    },
+    {
+      "step": "step_10",
+      "status": "completed",
+      "timestamp": "2026-01-11T18:59:26.681Z",
+      "summary": "Master index generated"
+    },
+    {
+      "step": "step_11",
+      "status": "completed",
+      "timestamp": "2026-01-11T19:00:14.355Z",
+      "summary": "Validation and review complete"
+    },
+    {
+      "step": "step_12",
+      "status": "completed",
+      "timestamp": "2026-01-11T19:00:14.355Z",
+      "summary": "Workflow complete"
+    }
+  ],
+  "current_step": "completed",
+  "findings": {
+    "project_classification": {
+      "repository_type": "monolith",
+      "parts_count": 1,
+      "primary_tech": "JavaScript/Phaser 3"
+    },
+    "project_types": [
+      {
+        "part_id": "main",
+        "project_type_id": "web",
+        "display_name": "Web Application (Phaser Game)"
+      }
+    ],
+    "technology_stack": {
+      "framework": "Phaser 3.80.1",
+      "language": "JavaScript ES6+",
+      "build_tool": "Vite 5.0.0",
+      "architecture_pattern": "Scene-based game architecture"
+    }
+  },
+  "outputs_generated": [
+    "project-scan-report.json",
+    "api-contracts-main.md",
+    "data-models-main.md",
+    "ui-component-inventory-main.md",
+    "source-tree-analysis.md",
+    "development-guide-main.md",
+    "deployment-guide.md",
+    "architecture.md",
+    "project-overview.md",
+    "index.md"
+  ],
+  "resume_instructions": "Starting from step 1"
+}

@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+yarn.lock
+
+# Build output
+dist/
+build/
+
+# Playwright output (generated)
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+.obsidian/
+
+# Infra state files and shared venv
+infra/.venv/
+infra/.venv-wsl/
+infra/**/.state
+infra/runtime/MyAgent/.bedrock_agentcore/
+infra/runtime/MyAgent/.bedrock_agentcore.yaml
+infra/observability/otel.env.ps1
+infra/browser/test_browser.py
+infra/code-interpreter/test_code_interpreter.py
+
+# Source sprite frames (spritesheets in public/assets/ are the built assets)
+temp-images/
+
+# Debug/test screenshots (root-level)
+frame*.png
+test-*.png
+idle-*.png
+gesture-*.png
+start-scene-*.png
+bash.exe.stackdump

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentCore Demo — Data Flow (Abridged)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #090b10;
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    padding: 36px 24px 12px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 14px 24px 24px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch {
+    width: 12px; height: 12px; border-radius: 3px;
+  }
+
+  .canvas {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  .spine {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(96,165,250,0.3) 3%,
+      rgba(167,139,250,0.3) 30%,
+      rgba(245,158,11,0.3) 55%,
+      rgba(167,139,250,0.3) 75%,
+      rgba(96,165,250,0.3) 95%,
+      transparent 100%
+    );
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    z-index: 1;
+  }
+  .step.left  { flex-direction: row; }
+  .step.right { flex-direction: row-reverse; }
+
+  .step-num {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 3;
+    border: 2px solid;
+    flex-shrink: 0;
+  }
+
+  .card {
+    width: calc(50% - 38px);
+    border-radius: 12px;
+    padding: 16px 18px;
+    position: relative;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .step.left .card  { margin-right: auto; }
+  .step.right .card { margin-left: auto; }
+
+  .card .zone {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .card .title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .card .desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #94a3b8;
+  }
+
+  .arrow-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    height: 22px;
+  }
+  .arrow-row .arrow-icon {
+    font-size: 16px;
+    line-height: 22px;
+    opacity: 0.5;
+  }
+
+  /* colour themes */
+  .theme-blue .step-num  { background: #0c1a33; border-color: #3b82f6; color: #60a5fa; }
+  .theme-blue .card      { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); }
+  .theme-blue .card .zone  { color: #60a5fa; }
+  .theme-blue .card .title { color: #93c5fd; }
+
+  .theme-purple .step-num  { background: #150c33; border-color: #8b5cf6; color: #a78bfa; }
+  .theme-purple .card      { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); }
+  .theme-purple .card .zone  { color: #a78bfa; }
+  .theme-purple .card .title { color: #c4b5fd; }
+
+  .theme-amber .step-num  { background: #1a1408; border-color: #f59e0b; color: #fbbf24; }
+  .theme-amber .card      { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+  .theme-amber .card .zone  { color: #fbbf24; }
+  .theme-amber .card .title { color: #fcd34d; }
+
+  .theme-green .step-num  { background: #081a0e; border-color: #22c55e; color: #4ade80; }
+  .theme-green .card      { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+  .theme-green .card .zone  { color: #4ade80; }
+  .theme-green .card .title { color: #86efac; }
+
+  .theme-rose .step-num  { background: #1a080c; border-color: #f43f5e; color: #fb7185; }
+  .theme-rose .card      { background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.2); }
+  .theme-rose .card .zone  { color: #fb7185; }
+  .theme-rose .card .title { color: #fda4af; }
+
+  .theme-cyan .step-num  { background: #081a1a; border-color: #06b6d4; color: #22d3ee; }
+  .theme-cyan .card      { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); }
+  .theme-cyan .card .zone  { color: #22d3ee; }
+  .theme-cyan .card .title { color: #67e8f9; }
+
+  .section-divider {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0;
+    padding: 0 12px;
+  }
+  .section-divider .line {
+    flex: 1;
+    height: 0;
+    border-top: 1px dashed rgba(255,255,255,0.08);
+  }
+  .section-divider .label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .section-divider.sd-blue .label   { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.2); }
+  .section-divider.sd-purple .label { background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.2); }
+  .section-divider.sd-amber .label  { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+  .section-divider.sd-cyan .label   { background: rgba(6,182,212,0.1); color: #22d3ee; border: 1px solid rgba(6,182,212,0.2); }
+
+  @media (max-width: 700px) {
+    .step { flex-direction: column !important; align-items: center; }
+    .step .card { width: 90%; margin: 30px auto 0 !important; }
+    .spine { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Data Flow: Command &rarr; Animation</h1>
+  <p>Abridged &middot; Tracing a user message through the AgentCore Demo stack</p>
+</div>
+
+<div class="legend">
+  <span><span class="swatch" style="background:#3b82f6"></span> Browser / Frontend</span>
+  <span><span class="swatch" style="background:#8b5cf6"></span> Python Backend</span>
+  <span><span class="swatch" style="background:#22c55e"></span> Identity &amp; Auth</span>
+  <span><span class="swatch" style="background:#f59e0b"></span> AgentCore (AWS)</span>
+  <span><span class="swatch" style="background:#f43f5e"></span> Cedar Policy</span>
+  <span><span class="swatch" style="background:#06b6d4"></span> WebSocket / Realtime</span>
+</div>
+
+<div class="canvas">
+  <div class="spine"></div>
+
+  <!-- ═══ SECTION: FRONTEND ═══ -->
+  <div class="section-divider sd-blue">
+    <div class="line"></div>
+    <div class="label">Browser Client</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- STEP 1: merged 1+2 -->
+  <div class="step left theme-blue">
+    <div class="step-num">1</div>
+    <div class="card">
+      <div class="zone">Frontend &mdash; Preact UI + Service Layer</div>
+      <div class="title">User Submits Command</div>
+      <div class="desc">
+        User types a command (e.g. "walk to the gate") in the <strong>CommandInput</strong> component. The <strong>AgentCoreService</strong> attaches the user's <strong>JWT access token</strong> from Cognito and sends an HTTP POST to the backend.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- ═══ SECTION: BACKEND ═══ -->
+  <div class="section-divider sd-purple">
+    <div class="line"></div>
+    <div class="label">Python Backend (FastAPI)</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- STEP 2: merged 3+4 -->
+  <div class="step right theme-purple">
+    <div class="step-num">2</div>
+    <div class="card">
+      <div class="zone">Backend &mdash; Auth + Agent Runtime</div>
+      <div class="title">Validate &amp; Invoke Agent</div>
+      <div class="desc">
+        The backend validates the JWT against <strong>Cognito JWKS</strong> and extracts the user's identity. It then calls <strong>AWS Bedrock AgentCore</strong> via boto3, passing the command as the prompt and the user's <strong>runtimeUserId</strong> for identity tracking.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- ═══ SECTION: AGENTCORE ═══ -->
+  <div class="section-divider sd-amber">
+    <div class="line"></div>
+    <div class="label">AWS AgentCore Services</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step left theme-amber">
+    <div class="step-num">3</div>
+    <div class="card">
+      <div class="zone">AgentCore &mdash; Runtime</div>
+      <div class="title">Agent Processes Command</div>
+      <div class="desc">
+        The <strong>Strands agent</strong> receives the prompt. The LLM reasons about the user's intent and selects the appropriate tool (e.g. <strong>move</strong>, <strong>gesture</strong>, <strong>powerup</strong>) with the relevant parameters. The user's identity is injected into the tool context automatically.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- STEP 4 -->
+  <div class="step right theme-green">
+    <div class="step-num">4</div>
+    <div class="card">
+      <div class="zone">AgentCore &mdash; Identity</div>
+      <div class="title">Principal Resolution</div>
+      <div class="desc">
+        AgentCore Identity resolves the <strong>runtimeUserId</strong> into a <strong>principal</strong> for authorization. This principal — tied to the Cognito user — is what Cedar policy evaluates against to enforce per-user access control.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- STEP 5 -->
+  <div class="step left theme-rose">
+    <div class="step-num">5</div>
+    <div class="card">
+      <div class="zone">AgentCore &mdash; Cedar Policy</div>
+      <div class="title">Authorization Check</div>
+      <div class="desc">
+        Cedar evaluates the <strong>move_own_robot</strong> policy: the tool's user_id must match the principal's userId. If they match → <strong>PERMIT</strong>. If another user tries to control this robot → <strong>DENY</strong>, and a PolicyToast is shown in their UI.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- STEP 6 -->
+  <div class="step right theme-amber">
+    <div class="step-num">6</div>
+    <div class="card">
+      <div class="zone">AgentCore &mdash; Guardrails</div>
+      <div class="title">Content Filtering</div>
+      <div class="desc">
+        Guardrails scans the tool call parameters and agent response for safety. Destructive or inappropriate commands are blocked before they reach tool execution.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- STEP 7 -->
+  <div class="step left theme-amber">
+    <div class="step-num">7</div>
+    <div class="card">
+      <div class="zone">AgentCore &mdash; Gateway (MCP)</div>
+      <div class="title">Gateway Triggers Backend API</div>
+      <div class="desc">
+        The MCP Gateway routes the permitted tool call to the registered <strong>trigger-api target</strong> — calling back into the FastAPI backend's trigger endpoint, authenticated via an API key stored in <strong>Secrets Manager</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- ═══ SECTION: BACKEND RESPONSE ═══ -->
+  <div class="section-divider sd-purple">
+    <div class="line"></div>
+    <div class="label">Backend Processes Trigger</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- STEP 8: merged 10+11 -->
+  <div class="step right theme-cyan">
+    <div class="step-num">8</div>
+    <div class="card">
+      <div class="zone">Backend &mdash; Trigger Handler + WebSocket Hub</div>
+      <div class="title">Process &amp; Broadcast Game Action</div>
+      <div class="desc">
+        The trigger endpoint validates the API key and parses the tool call into a <strong>game action</strong> message. The WebSocket hub then <strong>broadcasts</strong> this action — including the userId, action type, and parameters — to <strong>all connected clients</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-icon">▼</span></div>
+
+  <!-- ═══ SECTION: FRONTEND RESPONSE ═══ -->
+  <div class="section-divider sd-blue">
+    <div class="line"></div>
+    <div class="label">Browser Receives &amp; Renders</div>
+    <div class="line"></div>
+  </div>
+
+  <!-- STEP 9: merged 12+13+14+SSE -->
+  <div class="step left theme-blue">
+    <div class="step-num">9</div>
+    <div class="card">
+      <div class="zone">Frontend &mdash; WebSocket + Bridge + Phaser 3</div>
+      <div class="title">Receive, Route &amp; Animate</div>
+      <div class="desc">
+        The WebSocket receives the game action and emits it as a <strong>Phaser event</strong>. The <strong>GameControlBridge</strong> routes by tool name, and <strong>WorldScene</strong> looks up the correct robot sprite by userId and plays the animation. Meanwhile, the original HTTP response returns the agent's <strong>text reply</strong> and any <strong>policy denials</strong>, which display in the UI.
+      </div>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div class="arrow-row" style="height: 36px;"><span class="arrow-icon" style="font-size: 22px;">✦</span></div>
+
+</div>
+
+</body>
+</html>

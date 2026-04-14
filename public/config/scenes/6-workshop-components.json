@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "source": "cowork/agentcore-demo-guide.md",
+    "version": "1.0.0",
+    "description": "AgentCore component showcase data for Workshop scene",
+    "lastUpdated": "2026-03-31"
+  },
+  "components": [
+    {
+      "id": "runtime",
+      "name": "Runtime",
+      "description": "The execution environment for agents. Create, run locally, and deploy agents with a few lines of code. Runtime hosts your agent and handles invocation, scaling, and lifecycle.",
+      "demoDifficulty": "Easy",
+      "localDev": true,
+      "cliCommands": [
+        "pip install bedrock-agentcore bedrock-agentcore-starter-toolkit",
+        "agentcore create --project-name MyAgent --non-interactive",
+        "cd MyAgent",
+        "agentcore dev",
+        "agentcore invoke '{\"prompt\": \"Hello world!\"}'",
+        "agentcore deploy"
+      ],
+      "codeSnippet": "from bedrock_agentcore.runtime import BedrockAgentCoreApp\n\napp = BedrockAgentCoreApp()\n\n@app.entrypoint\ndef invoke(payload):\n    user_message = payload.get(\"prompt\", \"Hello\")\n    return {\"result\": f\"You said: {user_message}\"}\n\nif __name__ == \"__main__\":\n    app.run()",
+      "sampleOutput": "$ agentcore dev\nStarting development server with hot reloading Agent: MyAgent\nServer will be available at: http://localhost:8080/invocations\nINFO: Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)\nINFO: Application startup complete.\n\n$ agentcore invoke '{\"prompt\": \"Hello world!\"}'\n{\"result\": \"You said: Hello world!\"}",
+      "costInfo": "Local dev: $0 (runs on localhost). Deployed: ~$0.09/vCPU-hour. Ballpark: 1 vCPU / 2 GB agent running 1 min/day ≈ $2.43/month."
+    },
+    {
+      "id": "observability",
+      "name": "Observability",
+      "description": "If you deployed with agentcore deploy, observability is already enabled — zero code, zero config. Runtime-hosted agents automatically get full tracing, CloudWatch Logs, and the GenAI Observability Dashboard. For agents running outside Runtime, you can add manual instrumentation via OpenTelemetry.",
+      "demoDifficulty": "Free with Runtime",
+      "localDev": false,
+      "cliCommands": [
+        "# Runtime-hosted agents: NOTHING NEEDED — it's automatic!",
+        "agentcore deploy",
+        "",
+        "# Non-Runtime agents only:",
+        "pip install aws-opentelemetry-distro",
+        "export OTEL_PYTHON_DISTRO=aws_distro",
+        "export OTEL_PYTHON_CONFIGURATOR=aws_configurator",
+        "opentelemetry-instrument python agent.py"
+      ],
+      "codeSnippet": "# Runtime-hosted agents: observability is AUTOMATIC.\n# agentcore deploy enables it — zero code changes required.\n#\n# Your deploy output confirms it:\n#   ✅ Enabling observability...\n#   ✅ CloudWatch Logs resource policy configured\n#   🔍 GenAI Observability Dashboard: console.aws.amazon.com/cloudwatch\n#\n# For non-Runtime agents, add env vars + auto-instrumentation:\n# (see CLI commands tab)",
+      "sampleOutput": "CloudWatch GenAI Observability Dashboard:\n\nSession: user-session-123\n├── Trace 1 (Request-response cycle, 2.3s)\n│   ├── Span: LLM Invocation (1.8s) — model: claude-3-sonnet\n│   ├── Span: Tool Call: weather_lookup (0.3s) — status: success\n│   └── Span: Response Generation (0.2s)\n├── Trace 2 ...\n\nViewable at: console.aws.amazon.com/cloudwatch/home#gen-ai-observability",
+      "costInfo": "Span ingestion: $0.35/GB. Event logging: $0.50/GB. Demo cost: a few cents for light usage."
+    },
+    {
+      "id": "browser",
+      "name": "Browser",
+      "description": "Cloud-hosted browser sandbox for agents. Agents can navigate web pages, take screenshots, extract content, and interact with web UIs in a secure, isolated AWS-managed Chrome environment. Sessions are ephemeral and scale to thousands concurrently.",
+      "demoDifficulty": "Easy",
+      "localDev": false,
+      "cliCommands": [
+        "pip install bedrock-agentcore strands-agents strands-agents-tools",
+        "# Start a browser session",
+        "aws bedrock-agentcore-control create-browser --name MyBrowser --network-configuration '{\"networkMode\":\"PUBLIC\"}'",
+        "# Or just add AgentCoreBrowser as a tool to your existing agent"
+      ],
+      "codeSnippet": "from strands import Agent\nfrom strands_tools.browser import AgentCoreBrowser\n\nbrowser_tool = AgentCoreBrowser(region=\"us-east-1\")\nagent = Agent(tools=[browser_tool.browser])\n\nresponse = agent(\"Go to https://example.com and summarize the page\")\nprint(response.message[\"content\"][0][\"text\"])",
+      "sampleOutput": "Page title: Example Domain\n\nAgent navigating... taking screenshot... extracting content...\n\n\"This domain is for use in illustrative examples in documents.\nYou may use this domain in literature without prior coordination.\"\n\nLive view: AWS Console > AgentCore > Built-in tools > Browser sessions",
+      "costInfo": "$0.09/vCPU-hour + $0.01/GB-hour (only active CPU time; I/O wait is free). Example: 10 min session, 80% I/O wait = $0.012 per session."
+    },
+    {
+      "id": "code-interpreter",
+      "name": "Code Interpreter",
+      "description": "Secure sandboxed code execution for agents. Run Python, JavaScript, or TypeScript in an isolated AWS-managed environment. Framework-agnostic: use the SDK client directly, or plug it into any agent framework as a tool. Supports file upload up to 5 GB via S3.",
+      "demoDifficulty": "Easy",
+      "localDev": false,
+      "cliCommands": [
+        "pip install bedrock-agentcore strands-agents strands-agents-tools",
+        "# Code Interpreter runs in AWS-managed sandbox",
+        "# No infrastructure to manage — add it as an agent tool"
+      ],
+      "codeSnippet": "from strands import Agent\nfrom strands_tools.code_interpreter import AgentCoreCodeInterpreter\n\ncode_interpreter = AgentCoreCodeInterpreter(\n    region=\"us-east-1\",\n    session_name=\"my-session\",\n    auto_create=True,\n    persist_sessions=True\n)\n\nagent = Agent(tools=[code_interpreter.code_interpreter])\nresponse = agent(\"Calculate 2 ** 256\")\nprint(response.message[\"content\"][0][\"text\"])",
+      "sampleOutput": "I'll calculate that for you.\n\n2^256 = 115792089237316195423570985008687907853269984665640564039457584007913129639936\n\nThat's a 78-digit number — roughly the number of possible values in a 256-bit key space.",
+      "costInfo": "$0.09/vCPU-hour + $0.01/GB-hour (I/O wait free). Example: 2 min execution, 60% I/O wait = $0.004 per session."
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "Two-layer memory for agents. Short-term memory (STM) stores conversation turns within a session. Long-term memory (LTM) automatically extracts facts, preferences, and summaries across sessions via a semantic strategy. Agents remember what users told them previously -- even in new sessions.",
+      "demoDifficulty": "Medium",
+      "localDev": false,
+      "cliCommands": [
+        "# 1. Create memory resource with a semantic strategy for LTM",
+        "agentcore memory create MyAgentMemory --strategies '[{\"semanticMemoryStrategy\": {\"name\": \"Facts\"}}]' --wait",
+        "",
+        "# 2. Set mode in .bedrock_agentcore.yaml",
+        "#    memory.mode: STM_AND_LTM",
+        "",
+        "# 3. Redeploy",
+        "agentcore deploy"
+      ],
+      "codeSnippet": "from bedrock_agentcore.memory.session import MemorySessionManager\nfrom bedrock_agentcore.memory.constants import ConversationalMessage, MessageRole\n\n# Connect to memory (memory_id from agentcore memory create)\nsession = MemorySessionManager(\n    memory_id=MEMORY_ID, region_name=REGION\n).create_memory_session(actor_id=user_id, session_id=session_id)\n\n# Before responding: retrieve what we know\nmemories = session.search_long_term_memories(\n    query=prompt, namespace_prefix=\"/\", top_k=5\n)\nrecent = session.get_last_k_turns(k=5)\n\n# Run LLM with memories and recent \n# After responding: save both turns\nsession.add_turns(messages=[\n    ConversationalMessage(prompt, MessageRole.USER),\n    ConversationalMessage(response_text, MessageRole.ASSISTANT),\n])",
+      "sampleOutput": "Session 1: \"My name is Alex and I prefer Python\"\n  Agent: \"Nice to meet you, Alex! Python is a great choice.\"\n  -> LTM extracts: \"User's name is Alex. Prefers Python.\"\n\nSession 2 (new session, same user):\n  \"What language should I use for my next project?\"\n  Agent: \"Since you prefer Python, I'd recommend...\"\n  -> Agent recalled preference from LTM without being told again",
+      "costInfo": "Short-term memory: $0.25 per 1,000 events. Long-term memory: billed per stored record + per retrieve request. Demo cost: under $1 for dozens of test conversations."
+    },
+    {
+      "id": "identity",
+      "name": "Identity",
+      "description": "Authentication and authorization for agents. Integrates with AWS Cognito for user federation (Google, email OTP). The authenticated user's identity flows through to agent invocations via runtimeUserId, enabling per-user policy evaluation.",
+      "demoDifficulty": "Hard",
+      "localDev": false,
+      "cliCommands": [
+        "# 1. Create Cognito User Pool with passwordless EMAIL_OTP",
+        "aws cognito-idp create-user-pool --pool-name agentcore-demo-pool \\",
+        "  --auto-verified-attributes email --username-attributes email \\",
+        "  --sign-in-policy AllowedFirstAuthFactors='[\"EMAIL_OTP\"]'",
+        "",
+        "# 2. Add Google as identity provider",
+        "aws cognito-idp create-identity-provider --user-pool-id $POOL_ID \\",
+        "  --provider-name Google --provider-type Google \\",
+        "  --provider-details '{\"client_id\":\"...\",\"client_secret\":\"...\",\"authorize_scopes\":\"openid email profile\"}'",
+        "",
+        "# 3. Create app client with OAuth code flow",
+        "aws cognito-idp create-user-pool-client --user-pool-id $POOL_ID \\",
+        "  --client-name agentcore-client --generate-secret \\",
+        "  --explicit-auth-flows ALLOW_USER_AUTH ALLOW_REFRESH_TOKEN_AUTH \\",
+        "  --supported-identity-providers COGNITO Google \\",
+        "  --allowed-o-auth-flows code --allowed-o-auth-scopes openid email profile"
+      ],
+      "codeSnippet": "# Backend: verify Cognito JWT and bind identity to agent calls\nfrom jose import jwt\n\nclaims = jwt.decode(token, jwks_key, algorithms=[\"RS256\"],\n                    audience=CLIENT_ID, issuer=COGNITO_ISSUER)\nuser_sub = claims[\"sub\"]  # unique Cognito user ID\n\n# Invoke agent with identity — runtimeUserId lets Cedar policies\n# evaluate rules against the authenticated principal\nclient = boto3.client(\"bedrock-agentcore\")\nclient.invoke_agent_runtime(\n    agentRuntimeArn=AGENT_ARN,\n    runtimeSessionId=session_id,\n    runtimeUserId=user_sub,      # <-- Identity binding\n    payload=json.dumps({\"prompt\": command, \"user_id\": user_sub}).encode(),\n)",
+      "sampleOutput": "# Passwordless login flow:\nUser enters email → Cognito sends 6-digit OTP → User submits code\n→ Cognito returns { access_token, id_token, refresh_token }\n\n# Or Google federation:\nUser clicks 'Sign in with Google' → Cognito Hosted UI → OAuth code\n→ Backend exchanges code for tokens via /oauth2/token\n\n# Agent invocation with identity:\nPOST /api/agentcore/command { \"command\": \"wave at the audience\" }\nAuthorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...\n→ runtimeUserId=user-sub-abc123 → Cedar policy sees principal.userId",
+      "costInfo": "Cognito free tier: 10,000 MAU/month. After free tier: $0.015/MAU (Essentials tier). Demo cost: effectively $0."
+    },
+    {
+      "id": "policy",
+      "name": "Policy",
+      "description": "Enterprise governance for agents using Cedar policy language. Define fine-grained authorization rules that control which tool calls agents can make, based on user identity, context, and parameters. In this demo, policies enforce that each user can only move their own robot, and only the presenter can execute code.",
+      "demoDifficulty": "Medium",
+      "localDev": false,
+      "cliCommands": [
+        "# 1. Create policy engine (boto3 — not yet in AWS CLI)",
+        "python -c \"import boto3; c=boto3.client('bedrock-agentcore-control'); print(c.create_policy_engine(name='demo_policy_engine'))\"",
+        "",
+        "# 2. Attach Cedar policies (one statement per policy)",
+        "python _setup_helper.py agentcore-demo us-east-1 policy.cedar"
+      ],
+      "codeSnippet": "// policy.cedar — Code execution restricted to the presenter\npermit(\n  principal is AgentCore::OAuthUser,\n  action == AgentCore::Action::\"code_interpreter\",\n  resource == AgentCore::Gateway::\"{{GATEWAY_ARN}}\"\n) when {\n  principal.userId == \"<presenter-cognito-sub>\"\n};\n\n# Attach Cedar policy to engine (boto3 — not in AWS CLI)\nimport boto3\nclient = boto3.client(\"bedrock-agentcore-control\")\nclient.create_policy(\n    name=\"presenter_only_code\",\n    policyEngineId=engine_id,\n    definition={\"cedar\": {\"statement\": cedar_text}},\n)",
+      "sampleOutput": "# Presenter runs code → PERMIT\n{\"decision\": \"ALLOW\", \"principal\": \"presenter-sub\",\n \"action\": \"code_interpreter\"}\n\n# Audience member tries to run code → DENY\n{\"decision\": \"DENY\", \"principal\": \"user-sub-bbb\",\n \"action\": \"code_interpreter\",\n \"reason\": \"principal.userId does not match presenter ID\"}",
+      "costInfo": "Policy evaluation: included free with AgentCore. Gateway invocations: $0.005 per 1,000. Demo cost: pennies."
+    },
+    {
+      "id": "evaluations",
+      "name": "Evaluations ☠️ (skipped)",
+      "description": "Automated quality scoring for agent responses. Run on-demand or continuous evaluations using built-in evaluators like Helpfulness, Correctness, GoalSuccessRate, and more. Requires Runtime + Observability.",
+      "demoDifficulty": "Medium",
+      "localDev": false,
+      "cliCommands": [
+        "agentcore eval online create --name demo-eval --agent-id YOUR_AGENT_ID --sampling-rate 1.0 --evaluator \"Builtin.GoalSuccessRate\" --evaluator \"Builtin.Helpfulness\""
+      ],
+      "codeSnippet": "from bedrock_agentcore_starter_toolkit import Evaluation\n\n# Initialize the Evaluation client.\neval_client = Evaluation()\n\n# Execute the evaluation against your agent, and 'session_id'\nresults = eval_client.run(\n    agent_id=\"YOUR_AGENT_ID\",\n    session_id=\"YOUR_SESSION_ID\",\n    evaluators=[\"Builtin.Helpfulness\", \"Builtin.GoalSuccessRate\"]\n)\n\n# Iterate through results and print the score and reasoning\nfor result in results.get_successful_results():\n    print(f\"{result.evaluator_name}: {result.value:.2f} — {result.label}\")\n    print(f\"  Explanation: {result.explanation[:100]}...\")",
+      "sampleOutput": "{\n  \"evaluatorId\": \"Builtin.Helpfulness\",\n  \"value\": 0.83,\n  \"label\": \"Very Helpful\",\n  \"explanation\": \"The agent provided a comprehensive and actionable response that directly addressed the user's question with specific details...\",\n  \"tokenUsage\": {\n    \"inputTokens\": 958,\n    \"outputTokens\": 211,\n    \"totalTokens\": 1169\n  }\n}",
+      "costInfo": "Billed per evaluation by input/output tokens processed (Bedrock model inference). Custom evaluators incur separate costs. Demo cost: a few cents per evaluation run."
+    },
+    {
+      "id": "gateway",
+      "name": "Gateway",
+      "description": "MCP-compatible tool gateway for agents. Expose APIs, Lambda functions, and OpenAPI specs as tools that agents can discover and call. Gateway handles routing, auth, and tool protocol translation.",
+      "demoDifficulty": "Medium-Hard",
+      "localDev": false,
+      "cliCommands": [
+        "# 1. Create IAM role trusted by bedrock-agentcore.amazonaws.com",
+        "aws iam create-role --role-name gateway-role --assume-role-policy-document file://trust.json",
+        "",
+        "# 2. Create gateway + target (boto3 — not yet in AWS CLI)",
+        "python -c \"import boto3; c=boto3.client('bedrock-agentcore-control'); ...\"",
+        "",
+        "# Or use the agentcore CLI:",
+        "agentcore gateway create-mcp-gateway --name demo-gateway",
+        "agentcore gateway create-mcp-gateway-target --gateway-arn <arn> --target-name trigger-api"
+      ],
+      "codeSnippet": "import boto3, json\n\nclient = boto3.client('bedrock-agentcore-control')\n\ngateway = client.create_gateway(\n    name='demo-gateway',\n    roleArn=ROLE_ARN,\n    protocolType='MCP',\n    authorizerType='NONE'\n)\n\nclient.create_gateway_target(\n    gatewayIdentifier=gateway['gatewayId'],\n    name='trigger-api',\n    targetConfiguration={\n        'mcp': {\n            'openApiSchema': {\n                'inlinePayload': json.dumps(openapi_spec)\n            }\n        }\n    },\n    credentialProviderConfigurations=[{\n        'credentialProviderType': 'API_KEY',\n        'credentialProvider': {\n            'apiKeyCredentialProvider': {\n                'providerArn': SECRET_ARN,\n                'credentialParameterName': 'x-api-key',\n                'credentialLocation': 'HEADER'\n            }\n        }\n    }]\n)",
+      "sampleOutput": "Gateway ID: gw-abc123\nEndpoint: https://gw-abc123.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp\n\nTarget: trigger-api (OpenAPI → MCP translation)\nTools exposed via MCP:\n  - trigger_gesture: Make the robot wave\n  - trigger_move: Move the robot left/right\n  - trigger_powerup: Play power-up animation",
+      "costInfo": "$0.005 per 1,000 invocations (ListTools, CallTool, etc.). Demo cost: pennies."
+    }
+  ]
+}

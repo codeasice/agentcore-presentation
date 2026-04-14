@@ -1,0 +1,79 @@
+.nav-menu {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20000;
+    /* padding-bottom reserves space so the indicator doesn't overlap the panel */
+    padding-bottom: 18px;
+}
+
+/* Panel is in normal flow — its height defines the container's hover zone */
+.nav-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(26, 26, 26, 0.92);
+    border: 2px solid #FFD700;
+    border-radius: 6px;
+    padding: 6px 16px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    margin-bottom: 4px;
+}
+
+.nav-panel.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* Indicator is pinned to the screen edge regardless of panel size */
+.nav-indicator {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 6px;
+    background: rgba(170, 170, 170, 0.7);
+    border-radius: 3px;
+    transition: opacity 0.15s;
+}
+
+.nav-indicator.hidden {
+    opacity: 0;
+}
+
+.nav-arrow {
+    background: none;
+    border: none;
+    color: #FFD700;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color 0.1s, transform 0.1s;
+}
+
+.nav-arrow:hover:not(.disabled) {
+    color: #FFAA00;
+    transform: scale(1.2);
+}
+
+.nav-arrow.disabled {
+    color: #FFD700;
+    opacity: 0.3;
+    cursor: default;
+}
+
+.nav-counter {
+    color: #FFD700;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    min-width: 36px;
+    text-align: center;
+}

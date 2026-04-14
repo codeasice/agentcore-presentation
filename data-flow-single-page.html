@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentCore Demo — Data Flow (Single Page)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #090b10;
+    color: #e2e8f0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 28px 14px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* ---- header ---- */
+  .header {
+    text-align: center;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .sub {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* ---- rows container ---- */
+  .rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  /* ---- section bands ---- */
+  .section {
+    border-radius: 12px;
+    padding: 16px 16px 14px;
+    position: relative;
+  }
+  .section-label {
+    position: absolute;
+    top: -9px;
+    left: 18px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 1px 10px;
+    border-radius: 4px;
+    background: #090b10;
+  }
+
+  .section.sec-frontend {
+    border: 1px solid rgba(59,130,246,0.18);
+    background: rgba(59,130,246,0.03);
+  }
+  .section.sec-frontend .section-label { color: #60a5fa; }
+
+  .section.sec-backend {
+    border: 1px solid rgba(139,92,246,0.18);
+    background: rgba(139,92,246,0.03);
+  }
+  .section.sec-backend .section-label { color: #a78bfa; }
+
+  .section.sec-agentcore {
+    border: 1px solid rgba(245,158,11,0.18);
+    background: rgba(245,158,11,0.03);
+  }
+  .section.sec-agentcore .section-label { color: #fbbf24; }
+
+  /* ---- horizontal row of cards ---- */
+  .card-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* ---- spacer between left/right groups in backend ---- */
+  .group-gap {
+    width: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .group-gap .divider {
+    width: 1px;
+    height: 60%;
+    border-left: 1px dashed rgba(139,92,246,0.15);
+  }
+
+  /* ---- cards ---- */
+  .card {
+    flex: 1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform .12s;
+    min-width: 0;
+  }
+  .card:hover { transform: scale(1.01); }
+
+  .card .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1.5px solid;
+    margin-bottom: 3px;
+    flex-shrink: 0;
+  }
+  .card .zone {
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.65;
+    margin-bottom: 1px;
+  }
+  .card .title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+  .card .desc {
+    font-size: 10px;
+    line-height: 1.4;
+    color: #94a3b8;
+  }
+
+  /* ---- inline arrows ---- */
+  .arrow-h {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    flex-shrink: 0;
+    color: #475569;
+    font-size: 16px;
+  }
+
+  /* ---- vertical connectors between rows ---- */
+  .row-connector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    flex-shrink: 0;
+    padding: 0 60px;
+    position: relative;
+  }
+  .row-connector .vc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .row-connector .vc svg { overflow: visible; }
+
+  /* ---- colour themes ---- */
+  .c-blue .num    { background: #0c1a33; border-color: #3b82f6; color: #60a5fa; }
+  .c-blue         { background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.18); }
+  .c-blue .zone   { color: #60a5fa; }
+  .c-blue .title  { color: #93c5fd; }
+
+  .c-purple .num   { background: #150c33; border-color: #8b5cf6; color: #a78bfa; }
+  .c-purple        { background: rgba(139,92,246,0.07); border: 1px solid rgba(139,92,246,0.18); }
+  .c-purple .zone  { color: #a78bfa; }
+  .c-purple .title { color: #c4b5fd; }
+
+  .c-amber .num   { background: #1a1408; border-color: #f59e0b; color: #fbbf24; }
+  .c-amber        { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.18); }
+  .c-amber .zone  { color: #fbbf24; }
+  .c-amber .title { color: #fcd34d; }
+
+  .c-green .num   { background: #081a0e; border-color: #22c55e; color: #4ade80; }
+  .c-green        { background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.18); }
+  .c-green .zone  { color: #4ade80; }
+  .c-green .title { color: #86efac; }
+
+  .c-rose .num   { background: #1a080c; border-color: #f43f5e; color: #fb7185; }
+  .c-rose        { background: rgba(244,63,94,0.07); border: 1px solid rgba(244,63,94,0.18); }
+  .c-rose .zone  { color: #fb7185; }
+  .c-rose .title { color: #fda4af; }
+
+  .c-cyan .num   { background: #081a1a; border-color: #06b6d4; color: #22d3ee; }
+  .c-cyan        { background: rgba(6,182,212,0.07); border: 1px solid rgba(6,182,212,0.18); }
+  .c-cyan .zone  { color: #22d3ee; }
+  .c-cyan .title { color: #67e8f9; }
+
+  /* ---- flow direction labels on connectors ---- */
+  .flow-label {
+    font-size: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .flow-label.down { color: #f59e0b; }
+  .flow-label.up   { color: #06b6d4; }
+
+  @media print {
+    html, body { background: #0d1017; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <h1>Data Flow: Command &rarr; Animation</h1>
+    <div class="sub">Tracing a user message through the AgentCore Demo stack</div>
+  </div>
+
+  <div class="rows">
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- ROW 1: FRONTEND — Steps 1 and 10           -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section sec-frontend">
+      <div class="section-label">Frontend &mdash; Browser Client</div>
+      <div class="card-row">
+
+        <!-- Step 1 -->
+        <div class="card c-blue">
+          <div class="num">1</div>
+          <div class="zone">Preact UI + AgentCoreService</div>
+          <div class="title">User Submits Command</div>
+          <div class="desc">User types a command in CommandInput. AgentCoreService attaches the Cognito JWT and sends an HTTP POST to the backend.</div>
+        </div>
+
+        <div class="group-gap">
+          <div class="divider"></div>
+        </div>
+
+        <!-- Step 10 -->
+        <div class="card c-blue">
+          <div class="num">10</div>
+          <div class="zone">Phaser 3 + GameControlBridge</div>
+          <div class="title">Receive, Route &amp; Animate</div>
+          <div class="desc">GameControlBridge routes by tool name. WorldScene looks up the correct robot by userId and plays the animation. Agent's text reply and policy denials display in UI.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Connector: Frontend ↔ Backend -->
+    <div class="row-connector">
+      <!-- Left: step 1 → step 2 (down) -->
+      <div class="vc">
+        <svg width="24" height="24">
+          <path d="M12 0 L12 24" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+          <polygon points="8,18 12,24 16,18" fill="#3b82f6" opacity="0.5"/>
+        </svg>
+      </div>
+      <!-- Right: step 9 → step 10 (up) -->
+      <div class="vc">
+        <svg width="24" height="24">
+          <path d="M12 24 L12 0" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+          <polygon points="8,6 12,0 16,6" fill="#06b6d4" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- ROW 2: BACKEND — Steps 2, 3, 8, 9          -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section sec-backend">
+      <div class="section-label">Backend &mdash; Python FastAPI</div>
+      <div class="card-row">
+
+        <!-- Left group: inbound (2 → 3) -->
+        <div class="card c-green">
+          <div class="num">2</div>
+          <div class="zone">Auth Service</div>
+          <div class="title">Validate JWT</div>
+          <div class="desc">Validates token against Cognito JWKS. Extracts user identity (sub) as the runtimeUserId for all downstream calls.</div>
+        </div>
+
+        <div class="arrow-h">→</div>
+
+        <div class="card c-purple">
+          <div class="num">3</div>
+          <div class="zone">Agent Runtime Client</div>
+          <div class="title">Invoke Agent</div>
+          <div class="desc">Calls AgentCore via boto3 with the command as prompt and the runtimeUserId for identity tracking.</div>
+        </div>
+
+        <!-- Separator between inbound / outbound -->
+        <div class="group-gap">
+          <div class="divider"></div>
+        </div>
+
+        <!-- Right group: outbound (8 → 9) -->
+        <div class="card c-purple">
+          <div class="num">8</div>
+          <div class="zone">Trigger Handler</div>
+          <div class="title">Process Tool Call</div>
+          <div class="desc">Validates API key, parses tool call into a game action message with userId, action type, and parameters.</div>
+        </div>
+
+        <div class="arrow-h">→</div>
+
+        <div class="card c-cyan">
+          <div class="num">9</div>
+          <div class="zone">WebSocket Hub</div>
+          <div class="title">Broadcast to All Clients</div>
+          <div class="desc">Game action is broadcast over WebSocket to every connected client. The userId field targets the correct robot.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Connector: Backend ↔ AgentCore -->
+    <div class="row-connector">
+      <!-- Left: step 3 → step 4 (down) -->
+      <div class="vc" style="margin-left: 18%;">
+        <svg width="24" height="24">
+          <path d="M12 0 L12 24" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+          <polygon points="8,18 12,24 16,18" fill="#f59e0b" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="flow-label down">boto3 invoke</span>
+      <span class="flow-label up">MCP trigger</span>
+      <!-- Right: step 7 → step 8 (up) -->
+      <div class="vc" style="margin-right: 18%;">
+        <svg width="24" height="24">
+          <path d="M12 24 L12 0" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+          <polygon points="8,6 12,0 16,6" fill="#8b5cf6" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- ROW 3: AWS AGENTCORE — Steps 4, 5, 6, 7    -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section sec-agentcore">
+      <div class="section-label">AWS AgentCore</div>
+      <div class="card-row">
+
+        <!-- Step 4: Runtime -->
+        <div class="card c-amber">
+          <div class="num">4</div>
+          <div class="zone">Runtime (Strands Agent)</div>
+          <div class="title">Agent Reasons &amp; Selects Tool</div>
+          <div class="desc">LLM interprets user intent and picks a tool (move, gesture, powerup). User identity is injected into tool context.</div>
+        </div>
+
+        <div class="arrow-h">→</div>
+
+        <!-- Step 5: Identity -->
+        <div class="card c-green">
+          <div class="num">5</div>
+          <div class="zone">Identity (Cognito)</div>
+          <div class="title">Resolve Principal</div>
+          <div class="desc">Resolves runtimeUserId into a Cedar principal for authorization and per-user access control.</div>
+        </div>
+
+        <div class="arrow-h">→</div>
+
+        <!-- Step 6: Policy + Guardrails -->
+        <div class="card c-rose">
+          <div class="num">6</div>
+          <div class="zone">Policy (Cedar) + Guardrails</div>
+          <div class="title">Authorize &amp; Filter</div>
+          <div class="desc">Cedar checks tool's user_id matches the principal. Guardrails scan for safety. Match → PERMIT. Mismatch → DENY.</div>
+        </div>
+
+        <div class="arrow-h">→</div>
+
+        <!-- Step 7: Gateway -->
+        <div class="card c-amber">
+          <div class="num">7</div>
+          <div class="zone">Gateway (MCP Protocol)</div>
+          <div class="title">Trigger Backend API</div>
+          <div class="desc">MCP Gateway routes the permitted tool call back to FastAPI's trigger endpoint via Secrets Manager API key.</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

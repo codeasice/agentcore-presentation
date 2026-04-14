@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting...</title>
+  <script>
+    // GitHub Pages SPA redirect: preserve path + query for client-side routing
+    var repo = '/agentcore-demo';
+    var path = window.location.pathname;
+    if (path.startsWith(repo)) path = path.slice(repo.length);
+    var search = window.location.search || '';
+    var hash = window.location.hash || '';
+    window.location.replace(repo + '/?p=' + encodeURIComponent(path) + search.replace('?', '&') + hash);
+  </script>
+</head>
+<body></body>
+</html>
